@@ -19,7 +19,7 @@ body{background:var(--paper)}
 
 /* 頂部 */
 .head{background:var(--char);color:var(--paper)}
-.head .in{max-width:760px;margin:0 auto;padding:18px 18px 0}
+.head .in{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
 .head .l1{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.18em}
 .head .l1 button{background:none;border:0;color:inherit;font-size:12px;letter-spacing:.14em;opacity:.7}
 .head h1{font-size:30px;margin:14px 0 18px}
@@ -250,11 +250,20 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   $("#pageTitle").textContent = TITLES[b.dataset.tab];
 });
 
-function denied(e){
+let diagDone = false;
+async function denied(e){
   console.error(e);
-  if (e.code === "permission-denied") {
-    $("#orderList").innerHTML = `<p class="empty">這個帳號沒有宅配後台權限。</p>`;
+  if (e.code !== "permission-denied" || diagDone) return;
+  diagDone = true;
+  const email = auth.currentUser?.email || "（未登入）";
+  let msg;
+  try {
+    await F.getDocs(F.query(collection(db,"shop_products"), limit(1)));
+    msg = `目前登入的是 ${email}。<br>這個帳號在營運總管裡不是「老闆」或「管理者」，所以看不到宅配訂單。<br>請改用營運總管的老闆帳號登入，或在營運總管把這個 email 加成管理者。`;
+  } catch {
+    msg = `目前登入的是 ${email}。<br>Firebase 裡已經找不到宅配的權限規則，連商品都讀不到，前台客人也會看不到商品。<br>多半是更新營運總管的規則時，宅配那一段被蓋掉了，需要把它加回去。`;
   }
+  $("#orderList").innerHTML = `<p class="empty" style="line-height:2;text-align:left">${msg}</p>`;
 }
 
 /* ---------- 訂單 ---------- */
