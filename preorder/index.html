@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1ece3">
+<title>巨城限定預訂｜伯虎在二樓 BUT WHO</title>
+<meta name="description" content="伯虎在二樓 新竹巨城限定｜檸檬可麗露、肉桂可麗露、法國超人抹醬、港口茶奶酥抹醬，每天限量預訂，到櫃取貨">
+<meta property="og:title" content="巨城限定預訂｜伯虎在二樓 BUT WHO">
+<meta property="og:description" content="每天每個品項限量 5 份，線上預訂、到櫃取貨付款">
+<meta property="og:image" content="https://chipaoanping.github.io/bohu-ledger/preorder/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1ece3; --sheet:#f7f3ec; --ink:#2f2a25; --soft:#6f665c; --line:#cfc5b6; --rule:#2f2a25;
+  --lemon:#c9a227; --cinn:#8a5a3b; --sea:#5d6f73;
+  --zh:"Noto Serif TC","Songti TC",serif; --it:"Cormorant Garamond","Noto Serif TC",serif; --cap:"Jost","Helvetica Neue",Arial,sans-serif;
+  --pad:clamp(18px,4.4vw,34px); color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{font-family:var(--zh);font-weight:300;color:var(--ink);line-height:1.8;-webkit-font-smoothing:antialiased;
+  padding:0 max(0px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.hide{display:none!important}
+.cap{font-family:var(--cap);font-weight:400;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.it{font-family:var(--it);font-style:italic;font-weight:400;color:var(--soft)}
+.dot{display:inline-block;width:7px;height:7px;border:1px solid currentColor;border-radius:50%;vertical-align:1px}
+.dot.on{background:currentColor}
+
+.frame{max-width:720px;margin:24px auto 120px;background:var(--sheet);border:1px solid var(--rule)}
+@media (max-width:760px){.frame{margin:0 0 120px;border-left:0;border-right:0;border-top:0}}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--rule);margin:0 var(--pad)}
+.top .l{color:var(--soft)} .top .r{justify-self:end;color:var(--soft)}
+.top img{width:118px;height:auto}
+
+.hero{padding:34px var(--pad) 30px;border-bottom:1px solid var(--rule);text-align:center}
+.hero .cap{color:var(--soft)}
+.hero h1{font-weight:500;font-size:clamp(30px,8vw,44px);letter-spacing:.16em;line-height:1.3;margin:10px 0 6px}
+.hero .it{font-size:18px}
+.hero p{max-width:30em;margin:18px auto 0;font-size:15px;color:var(--soft);text-align:left}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
+.rules div{padding:14px 10px;text-align:center;font-size:13.5px;line-height:1.6}
+.rules div+div{border-left:1px solid var(--line)}
+.rules b{display:block;font-family:var(--cap);font-weight:300;font-size:22px;letter-spacing:.04em}
+
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:26px var(--pad) 12px}
+.shead h2{font-weight:500;font-size:19px;letter-spacing:.12em}
+.shead h2 .cap{margin-left:10px;color:var(--soft);font-size:10.5px}
+.shead .it{font-size:15px}
+
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px var(--pad) 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:#fbf9f5;padding:8px 12px;min-width:76px;text-align:center;line-height:1.35}
+.day .d{font-size:15px;font-weight:500}
+.day .w{font-size:12px;color:var(--soft)}
+.day .r{font-family:var(--cap);font-size:10.5px;letter-spacing:.08em;color:var(--soft);margin-top:3px}
+.day.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.day.on .w,.day.on .r{color:#d9d1c5}
+.day.full{opacity:.4;pointer-events:none}
+
+.items{border-top:1px solid var(--rule);margin-top:14px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px var(--pad);border-bottom:1px solid var(--line)}
+.sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);position:relative}
+.sw.c{background:radial-gradient(circle at 50% 38%,#e9d6ad 0 22%,transparent 23%),var(--c)}
+.sw.s{border-radius:8px 8px 12px 12px;background:linear-gradient(var(--ink) 0 18%,var(--c) 18%)}
+.item h3{font-weight:500;font-size:17px;letter-spacing:.06em;line-height:1.4}
+.item h3 small{font-size:12.5px;color:var(--soft);font-weight:300;margin-left:6px;letter-spacing:0}
+.item .en{font-size:14px}
+.item .meta{font-size:13px;color:var(--soft);margin-top:2px}
+.item .meta b{font-weight:500;color:var(--ink)}
+.item.out{opacity:.45}
+.step{display:flex;align-items:center;border:1px solid var(--ink)}
+.step button{width:36px;height:36px;font-size:18px;line-height:1}
+.step button:disabled{opacity:.25;cursor:default}
+.step output{width:30px;text-align:center;font-family:var(--cap);font-size:15px}
+
+.form{padding:4px var(--pad) 8px;display:grid;gap:16px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--soft);letter-spacing:.08em}
+.form input,.form select,.form textarea{border:0;border-bottom:1px solid var(--ink);background:transparent;padding:6px 2px;border-radius:0;outline:none;width:100%}
+.form textarea{border:1px solid var(--line);padding:8px;min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:460px){.two{grid-template-columns:1fr}}
+.note{padding:16px var(--pad) 26px;font-size:13.5px;color:var(--soft);line-height:1.9}
+.note li{margin-left:1.2em}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--sheet);z-index:5;padding:12px max(18px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar .sum{font-size:13px;line-height:1.5;color:#d9d1c5}
+.bar .sum b{display:block;color:var(--sheet);font-family:var(--cap);font-weight:300;font-size:22px;letter-spacing:.04em}
+.bar button{background:var(--sheet);color:var(--ink);padding:11px 22px;letter-spacing:.16em;font-size:15px;font-weight:500}
+.bar button:disabled{opacity:.4;cursor:default}
+.err{color:#a23b2a;font-size:13.5px;padding:0 var(--pad)}
+
+.closed{padding:40px var(--pad);text-align:center;color:var(--soft)}
+.done{padding:40px var(--pad) 50px;text-align:center}
+.done .code{font-family:var(--cap);font-size:34px;letter-spacing:.14em;margin:10px 0 4px}
+.done table{margin:22px auto 0;border-collapse:collapse;text-align:left;font-size:15px}
+.done td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.done td:first-child{color:var(--soft);white-space:nowrap}
+.done p{color:var(--soft);font-size:14px;margin-top:20px}
+.done .again{margin-top:22px;border:1px solid var(--ink);padding:9px 20px;letter-spacing:.14em}
+</style>
+</head>
+<body>
+<main class="frame">
+  <header class="top">
+    <span class="l cap"><span class="dot"></span> Big City</span>
+    <a href="../links/"><img src="../links/logo.png" alt="伯虎在二樓 Hengchun BUT WHO"></a>
+    <span class="r cap">Pre-order <span class="dot"></span></span>
+  </header>
+
+  <section class="hero">
+    <div class="cap">Hsinchu Big City Limited</div>
+    <h1>巨城限定</h1>
+    <div class="it">four things, only here</div>
+    <p>只在新竹巨城的櫃上出爐的兩款可麗露，和兩罐從恆春帶上來的抹醬。每天份量不多，先替你留著，下班路上順手帶走。</p>
+  </section>
+  <div class="rules">
+    <div><b>5</b>每天每款限量</div>
+    <div><b>4F</b>巨城櫃上取貨</div>
+    <div><b>$</b>取貨時再付款</div>
+  </div>
+
+  <div id="closedBox" class="closed hide"></div>
+
+  <div id="formArea">
+    <div class="shead"><h2>取貨日<span class="cap">Pick-up Day</span></h2><div class="it" id="dayHint">選一天</div></div>
+    <div class="days" id="days"><span class="it" style="padding:8px 0">載入中…</span></div>
+
+    <div class="shead"><h2>品項<span class="cap">Limited Menu</span></h2><div class="it">按 ＋ 留一份</div></div>
+    <div class="items" id="items"></div>
+
+    <div class="shead"><h2>取貨人<span class="cap">Your Name</span></h2><div class="it">取貨時報名字或電話</div></div>
+    <div class="form">
+      <div class="two">
+        <label>姓名<input id="name" autocomplete="name" maxlength="30"></label>
+        <label>手機<input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xx-xxx-xxx"></label>
+      </div>
+      <label>預計取貨時段<select id="slot"></select></label>
+      <label>備註（選填）<textarea id="note" maxlength="200" placeholder="例如：會請家人代領"></textarea></label>
+    </div>
+    <ul class="note" id="noteList"></ul>
+    <p class="err" id="err"></p>
+  </div>
+
+  <section class="done hide" id="done">
+    <div class="cap">Reserved</div>
+    <h2 style="font-weight:500;letter-spacing:.14em;margin-top:6px">已經幫你留好了</h2>
+    <div class="code" id="dCode"></div>
+    <div class="it">預訂編號，取貨時告訴我們</div>
+    <table id="dTable"></table>
+    <p>當天未取貨的保留品會在打烊後釋出。如需取消或改期，請私訊伯虎官方 LINE。</p>
+    <button class="again" id="again">再訂一份</button>
+  </section>
+</main>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="sum"><span id="sumTxt">還沒選品項</span><b id="sumAmt">$0</b></div>
+    <button id="submit" disabled>送出預訂</button>
+  </div>
+</div>
+
+<script type="module">
+import { firebaseConfig, SDK, esc, money, ITEMS, DEFAULT_PRE, ymd, dayLabel, WD } from "./config.js";
+const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+const { getFirestore, doc, getDoc, collection, query, where, documentId, getDocs, runTransaction, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+const db = getFirestore(initializeApp(firebaseConfig));
+const $ = s => document.querySelector(s);
+
+let S = { ...DEFAULT_PRE };
+let stock = {};          // day -> {key:count}
+let day = null;
+const qty = Object.fromEntries(ITEMS.map(i => [i.key, 0]));
+const COLORS = { c_lemon:"#e6c65a", c_cinn:"#a0663f", s_cheese:"#efe2b8", s_gangkou:"#b98b5a" };
+
+function dayList(){
+  const out = [], t = new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate() + (S.lead||0));
+  const start = new Date(Math.max(t, new Date(S.from + "T00:00:00"))), end = new Date(S.to + "T00:00:00");
+  for (let d = new Date(start); d <= end && out.length < 62; d.setDate(d.getDate()+1)) out.push(ymd(d));
+  return out;
+}
+const left = (d, k) => Math.max(0, (S.cap||5) - ((stock[d]||{})[k]||0));
+const dayLeft = d => ITEMS.reduce((a, i) => a + left(d, i.key), 0);
+
+async function load(){
+  try {
+    const s = await getDoc(doc(db, "pre_settings", "main"));
+    if (s.exists()) S = { ...DEFAULT_PRE, ...s.data(), prices: { ...DEFAULT_PRE.prices, ...(s.data().prices||{}) } };
+  } catch(e) { console.warn(e); }
+  if (!S.open){ $("#closedBox").textContent = S.closedText; $("#closedBox").classList.remove("hide"); $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); return; }
+  const days = dayList();
+  if (!days.length){ $("#closedBox").textContent = S.closedText; $("#closedBox").classList.remove("hide"); $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); return; }
+  await loadStock(days);
+  $("#slot").innerHTML = `<option value="">請選擇</option>` + (S.slots||[]).map(x => `<option>${esc(x)}</option>`).join("");
+  $("#noteList").innerHTML = [
+    `取貨地點：${esc(S.place)}`,
+    `每個品項每天限量 ${S.cap} 份，預訂後保留到當天打烊。`,
+    `線上不用付款，取貨時在櫃上結帳。`,
+    `可麗露請當天享用；抹醬開封後請冷藏，並盡快吃完。`
+  ].map(t => `<li>${t}</li>`).join("");
+  day = days.find(d => dayLeft(d) > 0) || null;
+  renderDays(); renderItems(); renderBar();
+}
+async function loadStock(days){
+  stock = {};
+  for (let i = 0; i < days.length; i += 30){
+    const chunk = days.slice(i, i+30);
+    try {
+      const snap = await getDocs(query(collection(db, "pre_stock"), where(documentId(), "in", chunk)));
+      snap.forEach(d => stock[d.id] = d.data());
+    } catch(e) { console.warn(e); }
+  }
+}
+function renderDays(){
+  const days = dayList();
+  $("#days").innerHTML = days.map(d => {
+    const n = dayLeft(d), dt = new Date(d + "T00:00:00");
+    return `<button class="day${d===day?" on":""}${n===0?" full":""}" data-d="${d}">
+      <div class="d">${dt.getMonth()+1}/${dt.getDate()}</div><div class="w">週${WD[dt.getDay()]}</div>
+      <div class="r">${n===0?"FULL":"剩 "+n}</div></button>`;
+  }).join("");
+  $("#dayHint").textContent = day ? dayLabel(day) : "這幾天都額滿了";
+  $("#days").querySelectorAll(".day").forEach(b => b.onclick = () => {
+    day = b.dataset.d;
+    ITEMS.forEach(i => qty[i.key] = Math.min(qty[i.key], left(day, i.key)));
+    renderDays(); renderItems(); renderBar();
+  });
+  const on = $("#days .day.on"); on && on.scrollIntoView({ inline: "nearest", block: "nearest" });
+}
+function renderItems(){
+  $("#items").innerHTML = ITEMS.map(i => {
+    const L = day ? left(day, i.key) : 0;
+    const shape = i.cat === "可麗露" ? "c" : "s";
+    return `<div class="item${L===0?" out":""}">
+      <div class="sw ${shape}" style="--c:${COLORS[i.key]}"></div>
+      <div><h3>${esc(i.name)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</h3>
+        <div class="it en">${esc(i.en)}</div>
+        <div class="meta"><b>${money(S.prices[i.key])}</b> / ${i.unit}　${L===0?"這天已訂滿":`這天還剩 ${L} ${i.unit}`}</div></div>
+      <div class="step"><button data-k="${i.key}" data-v="-1" ${qty[i.key]<=0?"disabled":""} aria-label="減少">−</button>
+        <output>${qty[i.key]}</output>
+        <button data-k="${i.key}" data-v="1" ${qty[i.key]>=L?"disabled":""} aria-label="增加">＋</button></div>
+    </div>`;
+  }).join("");
+  $("#items").querySelectorAll(".step button").forEach(b => b.onclick = () => {
+    const k = b.dataset.k; qty[k] = Math.max(0, Math.min(left(day, k), qty[k] + Number(b.dataset.v)));
+    renderItems(); renderBar();
+  });
+}
+const total = () => ITEMS.reduce((a, i) => a + qty[i.key] * (S.prices[i.key]||0), 0);
+const count = () => ITEMS.reduce((a, i) => a + qty[i.key], 0);
+function renderBar(){
+  const n = count();
+  $("#sumTxt").textContent = n ? `${day ? dayLabel(day) : ""}取貨・共 ${n} 份` : "還沒選品項";
+  $("#sumAmt").textContent = money(total());
+  $("#submit").disabled = !n || !day;
+}
+
+$("#submit").onclick = async () => {
+  const err = $("#err"); err.textContent = "";
+  const name = $("#name").value.trim(), phone = $("#phone").value.replace(/[^\d+]/g, "");
+  if (!name){ err.textContent = "請填取貨人姓名"; $("#name").focus(); return; }
+  if (phone.length < 8){ err.textContent = "請填正確的手機號碼"; $("#phone").focus(); return; }
+  if (!$("#slot").value){ err.textContent = "請選預計取貨時段"; $("#slot").focus(); return; }
+  const btn = $("#submit"); btn.disabled = true; btn.textContent = "送出中…";
+  const items = Object.fromEntries(ITEMS.filter(i => qty[i.key] > 0).map(i => [i.key, qty[i.key]]));
+  const code = "BC" + day.slice(5).replace("-", "") + Math.random().toString(36).slice(2, 5).toUpperCase();
+  const order = { day, items, name, phone, time: $("#slot").value, note: $("#note").value.trim().slice(0, 200),
+    total: total(), status: "new", code, createdAt: serverTimestamp() };
+  try {
+    await runTransaction(db, async tx => {
+      const ref = doc(db, "pre_stock", day);
+      const cur = (await tx.get(ref)).data() || {};
+      const next = {};
+      for (const [k, n] of Object.entries(items)){
+        const now = cur[k] || 0;
+        if (now + n > S.cap) throw Object.assign(new Error("full"), { item: k, left: Math.max(0, S.cap - now) });
+        next[k] = now + n;
+      }
+      tx.set(ref, { ...next, updatedAt: serverTimestamp() }, { merge: true });
+      tx.set(doc(collection(db, "pre_orders")), order);
+    });
+    showDone(order);
+  } catch(e){
+    console.error(e);
+    if (e.message === "full"){
+      const it = ITEMS.find(i => i.key === e.item);
+      err.textContent = `剛剛有人先訂走了，${it.name}這天只剩 ${e.left} ${it.unit}，請調整數量。`;
+      await loadStock(dayList()); ITEMS.forEach(i => qty[i.key] = Math.min(qty[i.key], left(day, i.key)));
+      renderDays(); renderItems(); renderBar();
+    } else err.textContent = "送出沒有成功，請稍後再試一次，或私訊伯虎官方 LINE。";
+  } finally { btn.textContent = "送出預訂"; renderBar(); }
+};
+
+function showDone(o){
+  $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#done").classList.remove("hide");
+  $("#dCode").textContent = o.code;
+  const list = ITEMS.filter(i => o.items[i.key]).map(i => `${esc(i.name)} × ${o.items[i.key]}`).join("<br>");
+  $("#dTable").innerHTML = `<tr><td>取貨日</td><td>${dayLabel(o.day)}　${esc(o.time)}</td></tr>
+    <tr><td>品項</td><td>${list}</td></tr><tr><td>金額</td><td>${money(o.total)}（到櫃付款）</td></tr>
+    <tr><td>取貨人</td><td>${esc(o.name)}　${esc(o.phone)}</td></tr><tr><td>地點</td><td>${esc(S.place)}</td></tr>`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("#again").onclick = () => location.reload();
+load();
+</script>
+</body>
+</html>
