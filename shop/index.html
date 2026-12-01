@@ -17,7 +17,7 @@
   <header class="top">
     <span class="l cap"><span class="dot"></span> Hengchun — Frozen Delivery</span>
     <a href="../links/"><img class="logo" src="../links/logo.png" alt="伯虎在二樓 Hengchun BUT WHO"></a>
-    <a class="r cap" href="https://lin.ee/nPARyDp">LINE <span class="dot"></span></a>
+    <a class="r cap" href="https://lin.ee/tHLjPKs">LINE <span class="dot"></span></a>
   </header>
 
   <figure class="hero">
@@ -109,7 +109,7 @@
     <div class="ph"><img src="img/sunset.jpg" alt="恆春的夕陽與椰子樹" loading="lazy"><div class="t cap">BUT WHO · since 2019</div></div>
     <div class="row">
       <span>伯虎在二樓　屏東縣恆春鎮中山路 48 號 2 樓</span>
-      <span><a href="https://lin.ee/nPARyDp">官方 LINE</a>　<a href="https://www.instagram.com/but_who2f/">@but_who2f</a></span>
+      <span><a href="https://lin.ee/tHLjPKs">官方 LINE</a>　<a href="https://www.instagram.com/but_who2f/">@but_who2f</a></span>
     </div>
   </footer>
 </main>
@@ -125,7 +125,7 @@
   <header class="top">
     <span class="l cap"><span class="dot"></span> Payment — LINE Pay</span>
     <a href="../links/"><img class="logo" src="../links/logo.png" alt="伯虎在二樓 Hengchun BUT WHO"></a>
-    <a class="r cap" href="https://lin.ee/nPARyDp">LINE <span class="dot"></span></a>
+    <a class="r cap" href="https://lin.ee/tHLjPKs">LINE <span class="dot"></span></a>
   </header>
   <section class="payhead" style="margin-top:22px;border-top:1px solid var(--rule)">
     <div class="t">
@@ -299,7 +299,7 @@ function orderText(){
     `我已完成付款`
   ].join("\n");
 }
-const lineUrl = () => S.lineUrl || "https://lin.ee/nPARyDp";
+const lineUrl = () => S.lineUrl || "https://lin.ee/tHLjPKs";
 $("#toLine").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(orderText()); toast("訂單已複製，到 LINE 貼上傳送"); } catch {}
   setTimeout(() => { location.href = lineUrl(); }, 700);

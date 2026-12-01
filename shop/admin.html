@@ -445,7 +445,7 @@ async function loadSettings(){
 }
 $("#qrFile").onchange = async e => { const f=e.target.files[0]; if(!f) return; qrImage = await compress(f, 700, "image/png"); showImg("#qrPrev", qrImage); e.target.value=""; };
 $("#s-lineUrl").addEventListener("input", upTest);
-function upTest(){ $("#testLine").href = $("#s-lineUrl").value.trim() || "https://lin.ee/nPARyDp"; }
+function upTest(){ $("#testLine").href = $("#s-lineUrl").value.trim() || "https://lin.ee/tHLjPKs"; }
 $("#saveSettings").onclick = async () => {
   const d = { open:$("#s-open").checked, lineQr:qrImage };
   SK.forEach(k => d[k] = ["shipFee","freeShipOver","leadDays"].includes(k) ? Number($("#s-"+k).value)||0 : $("#s-"+k).value.trim());
