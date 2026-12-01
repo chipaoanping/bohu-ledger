@@ -228,7 +228,7 @@ function renderDays(){
     const n = dayLeft(d), dt = new Date(d + "T00:00:00");
     return `<button class="day${d===day?" on":""}${n===0?" full":""}" data-d="${d}">
       <div class="d">${dt.getMonth()+1}/${dt.getDate()}</div><div class="w">週${WD[dt.getDay()]}</div>
-      <div class="r">${n===0?"已預訂額滿":"可預訂"}</div></button>`;
+      <div class="r">${n===0?"預訂已額滿":"可預訂"}</div></button>`;
   }).join("");
   $("#dayHint").textContent = day ? dayLabel(day) : "預訂已額滿，歡迎直接到櫃上";
   $("#days").querySelectorAll(".day").forEach(b => b.onclick = () => {
