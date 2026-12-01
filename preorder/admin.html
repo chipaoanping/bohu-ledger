@@ -103,6 +103,7 @@ input{border:1px solid var(--line);background:#fff;padding:9px 10px;border-radiu
           <label>至少提前幾天預訂<input type="number" id="s-lead" min="0" max="14"></label>
         </div>
         <div class="row" id="priceRow"></div>
+        <label>不開放預訂的日期（例如 12/4，多天用「、」分隔）<input id="s-blocked"></label>
         <label>取貨時段（用「、」分隔）<input id="s-slots"></label>
         <label>取貨地點<input id="s-place"></label>
         <label>暫停時的說明<input id="s-closed"></label>
@@ -214,7 +215,7 @@ async function cancel(id){
 function fillSettings(){
   $("#s-open").checked = !!S.open; $("#s-from").value = S.from; $("#s-to").value = S.to;
   $("#s-cap").value = S.cap; $("#s-lead").value = S.lead;
-  $("#s-slots").value = (S.slots||[]).join("、"); $("#s-place").value = S.place; $("#s-closed").value = S.closedText;
+  $("#s-slots").value = (S.slots||[]).join("、"); $("#s-blocked").value = (S.blocked||[]).map(d => `${+d.slice(5,7)}/${+d.slice(8)}`).join("、"); $("#s-place").value = S.place; $("#s-closed").value = S.closedText;
   $("#priceRow").innerHTML = ITEMS.map(i => `<label>${esc(i.name)} 原價<input type="number" min="0" data-p="${i.key}" value="${S.prices[i.key]??""}"></label>`).join("");
 }
 $("#saveSet").onclick = async () => {
@@ -222,7 +223,8 @@ $("#saveSet").onclick = async () => {
   const prices = {}; document.querySelectorAll("[data-p]").forEach(x => prices[x.dataset.p] = Number(x.value)||0);
   const next = { open: $("#s-open").checked, from: $("#s-from").value, to: $("#s-to").value,
     cap: Math.max(1, Math.min(50, Number($("#s-cap").value)||5)), lead: Math.max(0, Number($("#s-lead").value)||0),
-    prices, slots: $("#s-slots").value.split(/[、,，]/).map(x => x.trim()).filter(Boolean),
+    prices, blocked: $("#s-blocked").value.split(/[、,，\s]+/).map(x => x.trim()).filter(Boolean).map(x => { const [m, d] = x.split("/").map(Number); return m && d ? `${(S.from||"2026").slice(0,4)}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}` : null; }).filter(Boolean),
+    slots: $("#s-slots").value.split(/[、,，]/).map(x => x.trim()).filter(Boolean),
     place: $("#s-place").value.trim(), closedText: $("#s-closed").value.trim(), updatedAt: serverTimestamp() };
   if (!next.from || !next.to || next.from > next.to){ $("#setErr").textContent = "取貨日期範圍不正確"; return; }
   try { await setDoc(doc(db, "pre_settings", "main"), next); S = { ...S, ...next }; fillDays(); render(); toast("設定已儲存"); }

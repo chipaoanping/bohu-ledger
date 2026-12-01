@@ -189,7 +189,8 @@ function dayList(){
   return out;
 }
 const left = (d, k) => Math.max(0, (S.cap||5) - ((stock[d]||{})[k]||0));
-const dayLeft = d => ITEMS.reduce((a, i) => a + left(d, i.key), 0);
+const isBlocked = d => (S.blocked||[]).includes(d);
+const dayLeft = d => isBlocked(d) ? 0 : ITEMS.reduce((a, i) => a + left(d, i.key), 0);
 
 async function load(){
   try {
@@ -227,7 +228,7 @@ function renderDays(){
     const n = dayLeft(d), dt = new Date(d + "T00:00:00");
     return `<button class="day${d===day?" on":""}${n===0?" full":""}" data-d="${d}">
       <div class="d">${dt.getMonth()+1}/${dt.getDate()}</div><div class="w">週${WD[dt.getDay()]}</div>
-      <div class="r">${n===0?"額滿":"可預訂"}</div></button>`;
+      <div class="r">${isBlocked(d)?"不開放":n===0?"額滿":"可預訂"}</div></button>`;
   }).join("");
   $("#dayHint").textContent = day ? dayLabel(day) : "預訂已額滿，歡迎直接到櫃上";
   $("#days").querySelectorAll(".day").forEach(b => b.onclick = () => {

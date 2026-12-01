@@ -15,6 +15,7 @@ export const DEFAULT_PRE = {
   from: "2026-12-03",     // 可取貨的第一天
   to: "2026-12-14",       // 可取貨的最後一天（只開週年慶兩週）
   lead: 1,                // 至少提前幾天預訂
+  blocked: ["2026-12-04"], // 不開放預訂的取貨日
   prices: { c_lemon: 380, c_cinn: 380, s_cheese: 520, s_gangkou: 520 },
   // 檔期優惠：取貨日落在 from～to 才適用；price＝優惠價，bogo＝買一送一（每份多送一罐，不另佔名額）
   promos: [
