@@ -7,7 +7,7 @@
 <title>巨城限定預訂｜伯虎在二樓 BUT WHO</title>
 <meta name="description" content="伯虎在二樓 新竹巨城限定｜檸檬可麗露、肉桂可麗露、法國超人抹醬、港口茶奶酥抹醬，每天限量預訂，到櫃取貨">
 <meta property="og:title" content="巨城限定預訂｜伯虎在二樓 BUT WHO">
-<meta property="og:description" content="可麗露四入一組週慶限定 $360、抹醬買一送一，每天限量，線上預訂、到櫃取貨付款">
+<meta property="og:description" content="可麗露四入一組週慶限定 $360、抹醬買一送一，每日開放少量預訂，到櫃取貨付款">
 <meta property="og:image" content="https://chipaoanping.github.io/bohu-ledger/preorder/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 .rules{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
 .rules div{padding:14px 10px;text-align:center;font-size:13.5px;line-height:1.6}
 .rules div+div{border-left:1px solid var(--line)}
-.rules b{display:block;font-family:var(--cap);font-weight:300;font-size:22px;letter-spacing:.04em}
+.rules b{display:block;font-family:var(--cap);font-weight:300;font-size:22px;letter-spacing:.04em;line-height:1.5}
 
 .shead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:26px var(--pad) 12px}
 .shead h2{font-weight:500;font-size:19px;letter-spacing:.12em}
@@ -124,7 +124,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <p>只在新竹巨城的櫃上出爐的兩款可麗露，和兩罐從恆春帶上來的抹醬。每天份量不多，先替你留著，下班路上順手帶走。</p>
   </section>
   <div class="rules">
-    <div><b>5</b>每天每款限量</div>
+    <div><b>少量</b>每日開放預訂</div>
     <div><b>4F</b>巨城櫃上取貨</div>
     <div><b>$</b>取貨時再付款</div>
   </div>
@@ -203,7 +203,7 @@ async function load(){
   $("#slot").innerHTML = `<option value="">請選擇</option>` + (S.slots||[]).map(x => `<option>${esc(x)}</option>`).join("");
   $("#noteList").innerHTML = [
     `取貨地點：${esc(S.place)}`,
-    `每個品項每天限量 ${S.cap} 份，預訂後保留到當天打烊。`,
+    `每天只開放少量預訂，櫃上仍以現場販售為主；預訂的品項保留到當天打烊。`,
     `線上不用付款，取貨時在櫃上結帳。`,
     `可麗露四入一組，週慶期間（12/3–12/14）取貨每組 $360。抹醬買一送一依品項檔期，取貨日在檔期內才適用。`,
     `可麗露建議盡快享用，20 分鐘內冷凍保存可存放 5～7 日；抹醬需冷藏保存，約可保存 10～14 天，開封後建議盡快食用。`
@@ -227,9 +227,9 @@ function renderDays(){
     const n = dayLeft(d), dt = new Date(d + "T00:00:00");
     return `<button class="day${d===day?" on":""}${n===0?" full":""}" data-d="${d}">
       <div class="d">${dt.getMonth()+1}/${dt.getDate()}</div><div class="w">週${WD[dt.getDay()]}</div>
-      <div class="r">${n===0?"FULL":"剩 "+n}</div></button>`;
+      <div class="r">${n===0?"額滿":"可預訂"}</div></button>`;
   }).join("");
-  $("#dayHint").textContent = day ? dayLabel(day) : "這幾天都額滿了";
+  $("#dayHint").textContent = day ? dayLabel(day) : "預訂已額滿，歡迎直接到櫃上";
   $("#days").querySelectorAll(".day").forEach(b => b.onclick = () => {
     day = b.dataset.d;
     ITEMS.forEach(i => qty[i.key] = Math.min(qty[i.key], left(day, i.key)));
@@ -246,7 +246,7 @@ function renderItems(){
       <div><h3>${esc(i.name)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</h3>
         <div class="it en">${esc(i.en)}</div>
         <div class="meta">${priceTxt(i)}</div>
-        <div class="meta">${L===0?"這天已訂滿":`這天還剩 ${L} ${i.unit}`}</div>
+        ${L===0?`<div class="meta">這天的預訂已額滿</div>`:""}
         ${promoNote(i)}</div>
       <div class="step"><button data-k="${i.key}" data-v="-1" ${qty[i.key]<=0?"disabled":""} aria-label="減少">−</button>
         <output>${qty[i.key]}</output>
@@ -306,7 +306,7 @@ $("#submit").onclick = async () => {
     console.error(e);
     if (e.message === "full"){
       const it = ITEMS.find(i => i.key === e.item);
-      err.textContent = `剛剛有人先訂走了，${it.name}這天只剩 ${e.left} ${it.unit}，請調整數量。`;
+      err.textContent = `${it.name}這天的預訂名額已滿，請減少數量或改選其他日期。`;
       await loadStock(dayList()); ITEMS.forEach(i => qty[i.key] = Math.min(qty[i.key], left(day, i.key)));
       renderDays(); renderItems(); renderBar();
     } else err.textContent = "送出沒有成功，請稍後再試一次，或私訊伯虎官方 LINE。";
