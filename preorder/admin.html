@@ -64,11 +64,11 @@ input{border:1px solid var(--line);background:#fff;padding:9px 10px;border-radiu
 <div id="login" class="hide"><div class="box">
   <div style="font-size:12px;letter-spacing:.14em;color:var(--soft)">BUT WHO · BIG CITY</div>
   <h1>巨城預訂後台</h1>
-  <input id="em" type="email" placeholder="Email" autocomplete="username">
+  <input id="em" placeholder="名字（和營運總管一樣）或 Email" autocomplete="username">
   <input id="pw" type="password" placeholder="密碼" autocomplete="current-password">
   <button class="btn" id="doLogin">登入</button>
   <div class="err" id="loginErr"></div>
-  <div style="font-size:12.5px;color:var(--soft)">用伯虎營運總管的帳號登入。</div>
+  <div style="font-size:12.5px;color:var(--soft)">用伯虎營運總管的名字和密碼登入。同一台手機或平板已經登入營運總管的話，打開就會自動登入。</div>
 </div></div>
 
 <div id="app" class="hide">
@@ -133,8 +133,17 @@ onAuthStateChanged(auth, u => {
 });
 $("#doLogin").onclick = async () => {
   $("#loginErr").textContent = "";
-  try { await signInWithEmailAndPassword(auth, $("#em").value.trim(), $("#pw").value); }
-  catch { $("#loginErr").textContent = "帳號或密碼不正確"; }
+  const id = $("#em").value.trim(), pw = $("#pw").value;
+  let tries = [id];
+  if (!id.includes("@")){
+    const hex = s => [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, "0")).join("");
+    let p = null;
+    try { const st = (await getDoc(doc(db, "public", "staff"))).data() || {}; p = (st.people || []).find(x => x.name === id); } catch {}
+    const v = p?.v || 1;
+    tries = [`s${hex(id)}${v > 1 ? "-v" + v : ""}@bohu-ledger.app`]; if (p?.mail) tries.push(p.mail);
+  }
+  for (const em of tries){ try { await signInWithEmailAndPassword(auth, em, pw); return; } catch {} }
+  $("#loginErr").textContent = "名字或密碼不正確";
 };
 $("#pw").addEventListener("keydown", e => e.key === "Enter" && $("#doLogin").click());
 $("#logout").onclick = () => signOut(auth);
