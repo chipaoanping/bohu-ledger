@@ -114,7 +114,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
   <header class="top">
     <span class="l cap"><span class="dot"></span> Big City</span>
     <a href="../links/"><img src="../links/logo.png" alt="伯虎在二樓 Hengchun BUT WHO"></a>
-    <span class="r cap">Pre-order <span class="dot"></span></span>
+    <a class="r cap" href="https://lin.ee/tHLjPKs">LINE <span class="dot"></span></a>
   </header>
 
   <section class="hero">
@@ -157,7 +157,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <div class="code" id="dCode"></div>
     <div class="it">預訂編號，取貨時告訴我們</div>
     <table id="dTable"></table>
-    <p>取貨時間至當日晚間 9:00，逾時將釋出現場販售。如需取消或改期，請私訊伯虎官方 LINE。</p>
+    <p>取貨時間至當日晚間 9:00，逾時將釋出現場販售。如需取消或改期，請私訊伯虎官方 LINE <a href="https://lin.ee/tHLjPKs" style="text-decoration:underline">@butwho</a>。</p>
     <button class="again" id="again">再訂一份</button>
   </section>
 </main>
@@ -205,7 +205,7 @@ async function load(){
   $("#noteList").innerHTML = [
     `取貨地點：${esc(S.place)}`,
     `每天只開放少量預訂，櫃上仍以現場販售為主；取貨時間至當日晚間 9:00，逾時將釋出現場販售。`,
-    `線上不用付款，取貨時在櫃上結帳。`,
+    `線上不用付款，取貨時在櫃上結帳。如需取消或改期，請私訊官方 LINE <a href="https://lin.ee/tHLjPKs" style="text-decoration:underline">@butwho</a>。`,
     `可麗露四入一組，週慶期間（12/3–12/14）取貨每組 $360。抹醬買一送一依品項檔期，取貨日在檔期內才適用。`,
     `可麗露建議盡快享用，取貨後 20 分鐘內冷凍可存放 5～7 日，食用前室溫回溫 10～15 分鐘即可；抹醬需冷藏保存，約可保存 10～14 天，開封後建議盡快食用。`
   ].map(t => `<li>${t}</li>`).join("");
@@ -310,7 +310,7 @@ $("#submit").onclick = async () => {
       err.textContent = `${it.name}這天的預訂名額已滿，請減少數量或改選其他日期。`;
       await loadStock(dayList()); ITEMS.forEach(i => qty[i.key] = Math.min(qty[i.key], left(day, i.key)));
       renderDays(); renderItems(); renderBar();
-    } else err.textContent = "送出沒有成功，請稍後再試一次，或私訊伯虎官方 LINE。";
+    } else err.textContent = "送出沒有成功，請稍後再試一次，或私訊伯虎官方 LINE @butwho。";
   } finally { btn.textContent = "送出預訂"; renderBar(); }
 };
 
