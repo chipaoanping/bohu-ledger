@@ -138,9 +138,9 @@ $("#doLogin").onclick = async () => {
   if (!id.includes("@")){
     const hex = s => [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, "0")).join("");
     let p = null;
-    try { const st = (await getDoc(doc(db, "public", "staff"))).data() || {}; p = (st.people || []).find(x => x.name === id); } catch {}
+    try { const st = (await getDoc(doc(db, "public", "staff"))).data() || {}; const ps = st.people || []; p = ps.find(x => x.name === id) || (ps.filter(x => x.name.includes(id)).length === 1 ? ps.find(x => x.name.includes(id)) : null); } catch {}
     const v = p?.v || 1;
-    tries = [`s${hex(id)}${v > 1 ? "-v" + v : ""}@bohu-ledger.app`]; if (p?.mail) tries.push(p.mail);
+    const nm = p?.name || id; tries = [`s${hex(nm)}${v > 1 ? "-v" + v : ""}@bohu-ledger.app`]; if (p?.mail) tries.push(p.mail);
   }
   for (const em of tries){ try { await signInWithEmailAndPassword(auth, em, pw); return; } catch {} }
   $("#loginErr").textContent = "名字或密碼不正確";
