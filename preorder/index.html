@@ -7,7 +7,7 @@
 <title>巨城限定預訂｜伯虎在二樓 BUT WHO</title>
 <meta name="description" content="伯虎在二樓 新竹巨城限定｜檸檬可麗露、肉桂可麗露、法國超人抹醬、港口茶奶酥抹醬，每天限量預訂，到櫃取貨">
 <meta property="og:title" content="巨城限定預訂｜伯虎在二樓 BUT WHO">
-<meta property="og:description" content="每天每個品項限量 5 份，線上預訂、到櫃取貨付款">
+<meta property="og:description" content="可麗露四入一組週慶限定 $360、抹醬買一送一，每天限量，線上預訂、到櫃取貨付款">
 <meta property="og:image" content="https://chipaoanping.github.io/bohu-ledger/preorder/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,6 +74,9 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 .item .meta{font-size:13px;color:var(--soft);margin-top:2px}
 .item .meta b{font-weight:500;color:var(--ink)}
 .item.out{opacity:.45}
+.item s{color:var(--soft)}
+.tag{display:inline-block;font-size:11.5px;letter-spacing:.08em;border:1px solid var(--ink);padding:0 6px;margin-right:6px;line-height:1.6;vertical-align:1px}
+.pn{font-size:12.5px;color:var(--sea);margin-top:4px;line-height:1.6}
 .step{display:flex;align-items:center;border:1px solid var(--ink)}
 .step button{width:36px;height:36px;font-size:18px;line-height:1}
 .step button:disabled{opacity:.25;cursor:default}
@@ -167,7 +170,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 </div>
 
 <script type="module">
-import { firebaseConfig, SDK, esc, money, ITEMS, DEFAULT_PRE, ymd, dayLabel, WD } from "./config.js";
+import { firebaseConfig, SDK, esc, money, ITEMS, DEFAULT_PRE, ymd, dayLabel, WD, priceOf, md } from "./config.js";
 const { initializeApp } = await import(`${SDK}/firebase-app.js`);
 const { getFirestore, doc, getDoc, collection, query, where, documentId, getDocs, runTransaction, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
 const db = getFirestore(initializeApp(firebaseConfig));
@@ -191,7 +194,7 @@ const dayLeft = d => ITEMS.reduce((a, i) => a + left(d, i.key), 0);
 async function load(){
   try {
     const s = await getDoc(doc(db, "pre_settings", "main"));
-    if (s.exists()) S = { ...DEFAULT_PRE, ...s.data(), prices: { ...DEFAULT_PRE.prices, ...(s.data().prices||{}) } };
+    if (s.exists()) S = { ...DEFAULT_PRE, ...s.data(), prices: { ...DEFAULT_PRE.prices, ...(s.data().prices||{}) }, promos: s.data().promos || DEFAULT_PRE.promos };
   } catch(e) { console.warn(e); }
   if (!S.open){ $("#closedBox").textContent = S.closedText; $("#closedBox").classList.remove("hide"); $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); return; }
   const days = dayList();
@@ -202,6 +205,7 @@ async function load(){
     `取貨地點：${esc(S.place)}`,
     `每個品項每天限量 ${S.cap} 份，預訂後保留到當天打烊。`,
     `線上不用付款，取貨時在櫃上結帳。`,
+    `可麗露四入一組，週慶期間（12/3–12/14）取貨每組 $360。抹醬買一送一依品項檔期，取貨日在檔期內才適用。`,
     `可麗露請當天享用；抹醬開封後請冷藏，並盡快吃完。`
   ].map(t => `<li>${t}</li>`).join("");
   day = days.find(d => dayLeft(d) > 0) || null;
@@ -241,7 +245,9 @@ function renderItems(){
       <div class="sw ${shape}" style="--c:${COLORS[i.key]}"></div>
       <div><h3>${esc(i.name)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</h3>
         <div class="it en">${esc(i.en)}</div>
-        <div class="meta"><b>${money(S.prices[i.key])}</b> / ${i.unit}　${L===0?"這天已訂滿":`這天還剩 ${L} ${i.unit}`}</div></div>
+        <div class="meta">${priceTxt(i)}</div>
+        <div class="meta">${L===0?"這天已訂滿":`這天還剩 ${L} ${i.unit}`}</div>
+        ${promoNote(i)}</div>
       <div class="step"><button data-k="${i.key}" data-v="-1" ${qty[i.key]<=0?"disabled":""} aria-label="減少">−</button>
         <output>${qty[i.key]}</output>
         <button data-k="${i.key}" data-v="1" ${qty[i.key]>=L?"disabled":""} aria-label="增加">＋</button></div>
@@ -252,7 +258,17 @@ function renderItems(){
     renderItems(); renderBar();
   });
 }
-const total = () => ITEMS.reduce((a, i) => a + qty[i.key] * (S.prices[i.key]||0), 0);
+function priceTxt(i){
+  const p = priceOf(S, i.key, day);
+  const unit = i.unit;
+  return `${p.label ? `<span class="tag">${esc(p.label)}</span>` : ""}<b>${money(p.price)}</b>${p.orig ? ` <s>${money(p.orig)}</s>` : ""} / ${unit}`;
+}
+function promoNote(i){
+  const list = (S.promos||[]).filter(x => x.key === i.key);
+  if (!list.length) return "";
+  return `<div class="pn">${list.map(x => `${esc(x.label)}　${md(x.from)}–${md(x.to)} 取貨適用`).join("<br>")}</div>`;
+}
+const total = () => ITEMS.reduce((a, i) => a + qty[i.key] * priceOf(S, i.key, day).price, 0);
 const count = () => ITEMS.reduce((a, i) => a + qty[i.key], 0);
 function renderBar(){
   const n = count();
@@ -300,7 +316,8 @@ $("#submit").onclick = async () => {
 function showDone(o){
   $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#done").classList.remove("hide");
   $("#dCode").textContent = o.code;
-  const list = ITEMS.filter(i => o.items[i.key]).map(i => `${esc(i.name)} × ${o.items[i.key]}`).join("<br>");
+  const list = ITEMS.filter(i => o.items[i.key]).map(i => { const p = priceOf(S, i.key, o.day);
+    return `${esc(i.name)} × ${o.items[i.key]} ${i.unit}${p.bogo ? `（買一送一，共 ${o.items[i.key]*2} 罐）` : ""}`; }).join("<br>");
   $("#dTable").innerHTML = `<tr><td>取貨日</td><td>${dayLabel(o.day)}　${esc(o.time)}</td></tr>
     <tr><td>品項</td><td>${list}</td></tr><tr><td>金額</td><td>${money(o.total)}（到櫃付款）</td></tr>
     <tr><td>取貨人</td><td>${esc(o.name)}　${esc(o.phone)}</td></tr><tr><td>地點</td><td>${esc(S.place)}</td></tr>`;

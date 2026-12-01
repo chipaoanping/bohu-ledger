@@ -115,7 +115,7 @@ input{border:1px solid var(--line);background:#fff;padding:9px 10px;border-radiu
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { firebaseConfig, SDK, esc, money, ITEMS, DEFAULT_PRE, ymd, dayLabel, STATUS } from "./config.js";
+import { firebaseConfig, SDK, esc, money, ITEMS, DEFAULT_PRE, ymd, dayLabel, STATUS, priceOf } from "./config.js";
 const { initializeApp } = await import(`${SDK}/firebase-app.js`);
 const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
 const { getFirestore, doc, getDoc, setDoc, collection, query, where, onSnapshot, runTransaction, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
@@ -144,7 +144,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
 
 async function start(){
   const s = await getDoc(doc(db, "pre_settings", "main")).catch(() => null);
-  if (s?.exists()) S = { ...DEFAULT_PRE, ...s.data(), prices: { ...DEFAULT_PRE.prices, ...(s.data().prices||{}) } };
+  if (s?.exists()) S = { ...DEFAULT_PRE, ...s.data(), prices: { ...DEFAULT_PRE.prices, ...(s.data().prices||{}) }, promos: s.data().promos || DEFAULT_PRE.promos };
   fillSettings(); fillDays(); watch();
 }
 function fillDays(){
@@ -175,13 +175,13 @@ function render(){
   const live = orders.filter(o => o.status !== "cancelled");
   const need = ITEMS.map(i => [i, live.reduce((a, o) => a + (o.items?.[i.key]||0), 0)]).filter(([,n]) => n);
   $("#daySum").innerHTML = live.length
-    ? `${dayLabel(day)}　${live.length} 筆預訂・待取 ${live.filter(o=>o.status==="new").length} 筆・合計 ${money(live.reduce((a,o)=>a+(o.total||0),0))}<br>要備：${need.map(([i,n]) => `${esc(i.name)} ${n} ${i.unit}`).join("、")}`
+    ? `${dayLabel(day)}　${live.length} 筆預訂・待取 ${live.filter(o=>o.status==="new").length} 筆・合計 ${money(live.reduce((a,o)=>a+(o.total||0),0))}<br>要備：${need.map(([i,n]) => priceOf(S, i.key, day).bogo ? `${esc(i.name)} ${n*2} 罐（含送 ${n}）` : `${esc(i.name)} ${n} ${i.unit}`).join("、")}`
     : `${dayLabel(day)}　目前沒有預訂`;
   $("#list").innerHTML = orders.length ? orders.map(o => `
     <div class="order ${o.status}">
       <div class="r1"><span class="code">${esc(o.code)}</span><span class="st">${STATUS[o.status]||o.status}</span></div>
       <div class="who">${esc(o.name)}　<a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>　<b>${esc(o.time||"")}</b></div>
-      <div class="its">${ITEMS.filter(i => o.items?.[i.key]).map(i => `${esc(i.name)} × ${o.items[i.key]}`).join("、")}　${money(o.total)}</div>
+      <div class="its">${ITEMS.filter(i => o.items?.[i.key]).map(i => `${esc(i.name)} × ${o.items[i.key]}${priceOf(S, i.key, o.day).bogo ? `（送 ${o.items[i.key]}，共 ${o.items[i.key]*2} 罐）` : ""}`).join("、")}　${money(o.total)}</div>
       ${o.note ? `<div class="its">備註：${esc(o.note)}</div>` : ""}
       <div class="act">${o.status === "new"
         ? `<button class="btn ghost sm" data-c="${o.id}">取消並釋出</button><button class="btn sm" data-d="${o.id}">已取貨</button>`
@@ -215,7 +215,7 @@ function fillSettings(){
   $("#s-open").checked = !!S.open; $("#s-from").value = S.from; $("#s-to").value = S.to;
   $("#s-cap").value = S.cap; $("#s-lead").value = S.lead;
   $("#s-slots").value = (S.slots||[]).join("、"); $("#s-place").value = S.place; $("#s-closed").value = S.closedText;
-  $("#priceRow").innerHTML = ITEMS.map(i => `<label>${esc(i.name)} 售價<input type="number" min="0" data-p="${i.key}" value="${S.prices[i.key]??""}"></label>`).join("");
+  $("#priceRow").innerHTML = ITEMS.map(i => `<label>${esc(i.name)} 原價<input type="number" min="0" data-p="${i.key}" value="${S.prices[i.key]??""}"></label>`).join("");
 }
 $("#saveSet").onclick = async () => {
   $("#setErr").textContent = "";
