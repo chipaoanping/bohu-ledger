@@ -26,7 +26,7 @@ export const DEFAULT_PRE = {
   ],
   closedText: "這一輪預訂已經結束，謝謝你。歡迎直接到櫃上看看今天還有什麼。",
   place: "新竹巨城購物中心 4F　伯虎在二樓 BUT WHO 櫃位",
-  slots: ["12:00–14:00", "14:00–16:00", "16:00–18:00", "18:00–20:00", "20:00–21:30"]
+  slots: ["12:00–14:00", "14:00–16:00", "16:00–18:00", "18:00–20:00", "20:00–21:00"]
 };
 
 export const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
