@@ -160,9 +160,10 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { firebaseConfig, SDK, DEFAULT_SETTINGS, esc, money } from "./firebase-config.js";
-const { initializeApp } = await import(`${SDK}/firebase-app.js`);
-const { getFirestore, collection, getDocs, doc, getDoc, addDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, doc, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+(async () => {
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = s => document.querySelector(s);
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); };
@@ -253,10 +254,10 @@ calc();
 
 $("#next").addEventListener("click", async () => {
   const v = id => $(id).value.trim();
-  const phone = v("#phone").replace(/[-\s]/g,"");
+  let phone = v("#phone").replace(/[-\s()（）]/g,"").replace(/^\+?886/,"0").replace(/^00/,"0");
   let msg = "";
   if (!v("#name")) msg = "請填寫收件人";
-  else if (!/^09\d{8}$/.test(phone)) msg = "請填寫正確的手機號碼";
+  else if (!/^0\d{8,9}$/.test(phone)) msg = "請填寫正確的電話號碼，例如 0912345678";
   else if (v("#addr").length < 6) msg = "請填寫完整收件地址";
   else if (!v("#date") || v("#date") < $("#date").min) msg = `到貨日最快為 ${$("#date").min}`;
   else if (!v("#payer")) msg = "請填寫 LINE Pay 付款名稱，方便我們對帳";
@@ -308,6 +309,8 @@ $("#copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(orderText()); toast("已複製，可貼到伯虎 LINE"); }
   catch { toast("複製失敗，請截圖保存"); }
 });
+
+})().catch(e => { console.error(e); const it=document.querySelector("#items"); if (it) it.innerHTML = `<p class="empty">頁面載入失敗，請改用官方 LINE 訂購：<a href="https://lin.ee/tHLjPKs" style="border-bottom:1px solid">開啟 LINE</a></p>`; });
 </script>
 </body>
 </html>
