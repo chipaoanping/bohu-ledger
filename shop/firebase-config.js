@@ -33,5 +33,8 @@ export const DEFAULT_SETTINGS = {
   leadDays: 4
 };
 
+// 商品說明圖：後台沒設定時，依品名套用這裡的預設圖
+export const DESC_IMG = { "起司奶油抹醬": "img/spread-4ways.jpg" };
+
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 export const money = n => "$" + Number(n || 0).toLocaleString();

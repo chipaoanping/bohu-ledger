@@ -193,6 +193,7 @@ main{padding-bottom:80px}
     <div class="field"><label>分類</label><select id="p-cat"><option value="伯虎 麵包">伯虎 麵包（冷凍）</option><option value="伯虎 甜點">伯虎 甜點（冷凍）</option><option value="限量抹醬">限量抹醬（隨冷凍寄）</option><option value="恆春生活選品">恆春選品（常溫）</option></select></div>
     <div class="field"><label>款式（選填，用逗號分開，例如 玫瑰,龍涎；客人會分別選數量）</label><input id="p-opts" maxlength="300"></div>
     <div class="field"><label>描述</label><textarea id="p-desc" maxlength="2000" rows="6"></textarea></div>
+    <div class="field"><label>說明圖片（選填，顯示在描述下方）</label><div class="imgpick"><div class="ph" id="dPrev">無</div><div><label class="btn dark" style="padding:8px 16px;font-size:13px;display:inline-block">選擇圖片<input type="file" accept="image/*" id="dFile" hidden></label> <button class="mini" id="dClear" type="button">移除</button></div></div></div>
     <div class="field"><label>排序（數字小的排前面）</label><input id="p-sort" type="number" inputmode="numeric"></div>
     <div class="checks">
       <label><input type="checkbox" id="p-active">上架</label>
@@ -368,7 +369,7 @@ async function compress(file, max, type="image/jpeg", q=.82){
 }
 
 /* ---------- 商品 ---------- */
-let products = [], editing = null, pImage = "";
+let products = [], editing = null, pImage = "", dImage = "";
 const DEFAULTS = [
   { name:"海鹽奶油小餐包", tag:"四入", price:200, desc:"", sort:1 },
   { name:"蒜了", tag:"四入", price:210, desc:"", sort:2 },
@@ -412,6 +413,7 @@ function openEditor(p){
   $("#mTitle").textContent = p ? "編輯商品" : "新增商品";
   $("#p-name").value = p?.name||""; $("#p-price").value = p?.price??""; $("#p-tag").value = p?.tag||"";
   $("#p-desc").value = p?.desc||""; $("#p-sort").value = p?.sort ?? (products.length+1);
+  dImage = p?.descImg || ""; showImg("#dPrev", dImage, "無");
   $("#p-cat").value = ["伯虎 麵包","伯虎 甜點","限量抹醬","恆春生活選品"].includes(p?.cat) ? p.cat : /抹醬/.test(p?.name||"") ? "限量抹醬" : /可麗露|薄餅|布丁|甜點/.test(p?.name||"") ? "伯虎 甜點" : "伯虎 麵包"; $("#p-opts").value = p?.opts||"";
   $("#p-active").checked = p ? !!p.active : true; $("#p-soldOut").checked = !!p?.soldOut;
   $("#pDel").classList.toggle("hide", !p);
@@ -422,10 +424,12 @@ const showImg = (sel, src, empty) => { $(sel).innerHTML = src ? `<img src="${src
 $("#addProd").onclick = () => openEditor(null);
 $("#pCancel").onclick = () => $("#modal").classList.add("hide");
 $("#pFile").onchange = async e => { const f=e.target.files[0]; if(!f) return; pImage = await compress(f, 900); showImg("#pPrev", pImage); e.target.value=""; };
+$("#dFile").onchange = async e => { const f=e.target.files[0]; if(!f) return; dImage = await compress(f, 1400); showImg("#dPrev", dImage, "無"); e.target.value=""; };
+$("#dClear").onclick = () => { dImage=""; showImg("#dPrev","","無"); };
 $("#pImgClear").onclick = () => { pImage=""; showImg("#pPrev","","無圖片"); };
 $("#pSave").onclick = async () => {
   const data = { name:$("#p-name").value.trim(), price:Number($("#p-price").value), tag:$("#p-tag").value.trim(),
-    cat:$("#p-cat").value, opts:$("#p-opts").value.trim(),
+    descImg:dImage, cat:$("#p-cat").value, opts:$("#p-opts").value.trim(),
     desc:$("#p-desc").value.trim(), sort:Number($("#p-sort").value)||99, active:$("#p-active").checked, soldOut:$("#p-soldOut").checked, image:pImage };
   if (!data.name || !(data.price>0)) { toast("請填品名與售價"); return; }
   try {

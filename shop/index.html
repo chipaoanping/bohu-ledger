@@ -160,7 +160,7 @@
 
 <div class="toast" id="toast"></div>
 <script type="module">
-import { firebaseConfig, SDK, DEFAULT_SETTINGS, esc, money } from "./firebase-config.js";
+import { firebaseConfig, SDK, DEFAULT_SETTINGS, DESC_IMG, esc, money } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, doc, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -183,6 +183,7 @@ const GROUPS = [
 ];
 const grpOf = p => { const g = GROUPS.find(g => g.cat === p.cat); if (g) return g.id; if (catOf(p) === CAT_GOODS) return "goods";
   return /抹醬/.test(p.name) ? "spread" : /可麗露|薄餅|布丁|甜點|蛋糕|塔/.test(p.name) ? "dessert" : "bread"; };
+const descImgOf = p => p.descImg || (Object.entries(DESC_IMG).find(([k]) => String(p.name||"").includes(k)) || [])[1] || "";
 const optsOf = p => String(p.opts||"").split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean);
 const keysOf = p => { const o = optsOf(p); return o.length ? o.map(x => p.id+"|"+x) : [p.id]; };
 const qOf = p => keysOf(p).reduce((s,k) => s + (qty[k]||0), 0);
@@ -240,6 +241,7 @@ if (!S.open) {
           ${p.soldOut ? `<span class="so">SOLD OUT</span>` : os.length ? "" : step(p.id, p.name)}
         </div>
       </div>
+      ${descImgOf(p) ? `<img class="dimg" src="${esc(descImgOf(p))}" alt="${esc(p.name)} 說明" loading="lazy">` : ""}
       ${!p.soldOut && os.length ? `<div class="opts">${os.map(o => `<div class="o"><span>${esc(o)}</span>${step(p.id+"|"+o, p.name+" "+o)}</div>`).join("")}</div>` : ""}
     </article>`; };
   const head = (t, en, note) => `<div class="catH"><h3>${t}</h3><div class="it">${en}</div>${note ? `<div class="note">${note}</div>` : ""}</div>`;
