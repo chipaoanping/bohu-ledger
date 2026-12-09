@@ -243,7 +243,7 @@ if (!S.open) {
       ${!p.soldOut && os.length ? `<div class="opts">${os.map(o => `<div class="o"><span>${esc(o)}</span>${step(p.id+"|"+o, p.name+" "+o)}</div>`).join("")}</div>` : ""}
     </article>`; };
   const head = (t, en, note) => `<div class="catH"><h3>${t}</h3><div class="it">${en}</div>${note ? `<div class="note">${note}</div>` : ""}</div>`;
-  const noteOf = g => g.id === "goods" ? `常溫寄送 運費 ${money(S.ambFee)}` : `冷凍宅配 ${money(S.shipFee)}${S.freeShipOver ? `・烘焙品滿 ${money(S.freeShipOver)} 免運` : ""}`;
+  const noteOf = g => g.id === "goods" ? `常溫寄送 運費 ${money(S.ambFee)}` : `${g.id === "spread" ? "低溫宅配" : "冷凍宅配"} ${money(S.shipFee)}${S.freeShipOver ? `・烘焙品滿 ${money(S.freeShipOver)} 免運` : ""}`;
   const coverOf = (g, list) => (list.find(p => p.image && !p.soldOut) || list[0] || {}).image || `img/${TEX[GROUPS.indexOf(g) % TEX.length]}.jpg`;
   renderMenu = () => {
     const gid = (location.hash.match(/^#menu-(\w+)/) || [])[1], g = GROUPS.find(x => x.id === gid);
