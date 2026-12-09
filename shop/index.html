@@ -89,7 +89,7 @@
       <p class="shipnote" id="shipNote"></p>
       <div class="sum">
         <span class="k">商品小計</span><span class="v" id="sSub">$0</span>
-        <span class="k">冷凍運費</span><span class="v" id="sShip">$0</span>
+        <span class="k frz">冷凍運費</span><span class="v frz" id="sShip">$0</span>
         <span class="k amb hide">常溫運費</span><span class="v amb hide" id="sAmb">$0</span>
         <span class="line" aria-hidden="true"></span><span class="k tk">合計</span><span class="v tv" id="sTotal">$0</span>
       </div>
@@ -265,6 +265,7 @@ function calc(){
   $("#sSub").textContent = money(sub);
   $("#sShip").textContent = food === 0 ? money(0) : ship === 0 ? "免運" : money(ship);
   document.querySelectorAll(".amb").forEach(el => el.classList.toggle("hide", goods === 0));
+  document.querySelectorAll(".frz").forEach(el => el.classList.toggle("hide", food === 0 && goods > 0));
   $("#sAmb").textContent = money(amb);
   $("#sTotal").textContent = $("#barTotal").textContent = money(totals.total);
   $("#next").disabled = sub === 0;
