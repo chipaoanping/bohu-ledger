@@ -156,7 +156,8 @@ main{padding-bottom:80px}
       <div class="panel">
         <h3 class="serif">運送</h3>
         <div class="field"><label>冷凍運費</label><input id="s-shipFee" type="number" inputmode="numeric"></div>
-        <div class="field"><label>滿額免運（0＝不提供）</label><input id="s-freeShipOver" type="number" inputmode="numeric"></div>
+        <div class="field"><label>烘焙品滿額免運（0＝不提供）</label><input id="s-freeShipOver" type="number" inputmode="numeric"></div>
+        <div class="field"><label>恆春生活選品常溫運費（不論金額）</label><input id="s-ambFee" type="number" inputmode="numeric"></div>
         <div class="field"><label>最快幾天後到貨</label><input id="s-leadDays" type="number" inputmode="numeric"></div>
       </div>
       <div class="panel">
@@ -189,6 +190,8 @@ main{padding-bottom:80px}
       <div class="field" style="flex:1"><label>售價</label><input id="p-price" type="number" inputmode="numeric"></div>
       <div class="field" style="flex:1"><label>標籤（選填，如 限定、六入）</label><input id="p-tag" maxlength="30"></div>
     </div>
+    <div class="field"><label>分類</label><select id="p-cat"><option value="伯虎手作烘焙">伯虎手作烘焙（冷凍）</option><option value="恆春生活選品">恆春生活選品（常溫）</option></select></div>
+    <div class="field"><label>款式（選填，用逗號分開，例如 玫瑰,龍涎；客人會分別選數量）</label><input id="p-opts" maxlength="300"></div>
     <div class="field"><label>描述</label><textarea id="p-desc" maxlength="2000" rows="6"></textarea></div>
     <div class="field"><label>排序（數字小的排前面）</label><input id="p-sort" type="number" inputmode="numeric"></div>
     <div class="checks">
@@ -301,7 +304,7 @@ function renderOrders(){
 function detail(o){
   return `<div class="detail">
     <table class="items-t">${(o.items||[]).map(i=>`<tr><td>${esc(i.name)} × ${i.qty}</td><td>${money(i.price*i.qty)}</td></tr>`).join("")}
-      <tr><td>運費</td><td>${o.shipping?money(o.shipping):"免運"}</td></tr>
+      <tr><td>運費</td><td>${o.shipAmbient?`冷凍 ${o.shipFrozen?money(o.shipFrozen):(o.items||[]).some(i=>i.cat!=="恆春生活選品")?"免運":"—"}・常溫 ${money(o.shipAmbient)}`:o.shipping?money(o.shipping):"免運"}</td></tr>
       <tr><td><b>合計</b></td><td><b>${money(o.total)}</b></td></tr></table>
     <dl>
       <dt>付款名稱</dt><dd>${esc(o.payer)}</dd>
@@ -392,7 +395,7 @@ function renderProducts(){
       <div class="ph">${p.image?`<img src="${p.image}" alt="">`:String(p.sort??"").padStart(2,"0")}</div>
       <div data-edit="${p.id}" style="cursor:pointer">
         <div class="nm">${esc(p.name)}</div>
-        <div class="meta">${money(p.price)}${p.tag?`・${esc(p.tag)}`:""}${p.soldOut?"・售完":""}・排序 ${p.sort??"-"}</div>
+        <div class="meta">${p.cat==="恆春生活選品"?"選品・":""}${money(p.price)}${p.tag?`・${esc(p.tag)}`:""}${p.soldOut?"・售完":""}・排序 ${p.sort??"-"}</div>
       </div>
       <button class="switch ${p.active?"on":""}" data-act="${p.id}" aria-label="上架開關"></button>
     </div>`).join("")
@@ -409,6 +412,7 @@ function openEditor(p){
   $("#mTitle").textContent = p ? "編輯商品" : "新增商品";
   $("#p-name").value = p?.name||""; $("#p-price").value = p?.price??""; $("#p-tag").value = p?.tag||"";
   $("#p-desc").value = p?.desc||""; $("#p-sort").value = p?.sort ?? (products.length+1);
+  $("#p-cat").value = p?.cat === "恆春生活選品" ? "恆春生活選品" : "伯虎手作烘焙"; $("#p-opts").value = p?.opts||"";
   $("#p-active").checked = p ? !!p.active : true; $("#p-soldOut").checked = !!p?.soldOut;
   $("#pDel").classList.toggle("hide", !p);
   showImg("#pPrev", pImage, "無圖片");
@@ -421,6 +425,7 @@ $("#pFile").onchange = async e => { const f=e.target.files[0]; if(!f) return; pI
 $("#pImgClear").onclick = () => { pImage=""; showImg("#pPrev","","無圖片"); };
 $("#pSave").onclick = async () => {
   const data = { name:$("#p-name").value.trim(), price:Number($("#p-price").value), tag:$("#p-tag").value.trim(),
+    cat:$("#p-cat").value, opts:$("#p-opts").value.trim(),
     desc:$("#p-desc").value.trim(), sort:Number($("#p-sort").value)||99, active:$("#p-active").checked, soldOut:$("#p-soldOut").checked, image:pImage };
   if (!data.name || !(data.price>0)) { toast("請填品名與售價"); return; }
   try {
@@ -435,7 +440,7 @@ $("#pDel").onclick = async () => {
 
 /* ---------- 設定 ---------- */
 let qrImage = "";
-const SK = ["closedText","lineUrl","shipFee","freeShipOver","leadDays","intro","care"];
+const SK = ["closedText","lineUrl","shipFee","freeShipOver","ambFee","leadDays","intro","care"];
 async function loadSettings(){
   const s = await getDoc(doc(db,"shop_settings","main")).catch(()=>null);
   const S = { ...DEFAULT_SETTINGS, ...(s?.exists() ? s.data() : {}) };
@@ -448,7 +453,7 @@ $("#s-lineUrl").addEventListener("input", upTest);
 function upTest(){ $("#testLine").href = $("#s-lineUrl").value.trim() || "https://lin.ee/tHLjPKs"; }
 $("#saveSettings").onclick = async () => {
   const d = { open:$("#s-open").checked, lineQr:qrImage };
-  SK.forEach(k => d[k] = ["shipFee","freeShipOver","leadDays"].includes(k) ? Number($("#s-"+k).value)||0 : $("#s-"+k).value.trim());
+  SK.forEach(k => d[k] = ["shipFee","freeShipOver","ambFee","leadDays"].includes(k) ? Number($("#s-"+k).value)||0 : $("#s-"+k).value.trim());
   try { await setDoc(doc(db,"shop_settings","main"), d); toast("設定已儲存"); }
   catch(e){ console.error(e); toast(failMsg(e)); }
 };

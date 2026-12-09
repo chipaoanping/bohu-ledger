@@ -90,6 +90,7 @@
       <div class="sum">
         <span class="k">商品小計</span><span class="v" id="sSub">$0</span>
         <span class="k">冷凍運費</span><span class="v" id="sShip">$0</span>
+        <span class="k amb hide">常溫運費</span><span class="v amb hide" id="sAmb">$0</span>
         <span class="line" aria-hidden="true"></span><span class="k tk">合計</span><span class="v tv" id="sTotal">$0</span>
       </div>
       <p class="err hide" id="err"></p>
@@ -168,7 +169,12 @@ const db = getFirestore(initializeApp(firebaseConfig));
 const $ = s => document.querySelector(s);
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); };
 
-let S = { ...DEFAULT_SETTINGS }, products = [], qty = {}, totals = { sub:0, ship:0, total:0 }, lastOrder = null;
+let S = { ...DEFAULT_SETTINGS }, products = [], qty = {}, totals = { sub:0, ship:0, amb:0, total:0 }, lastOrder = null;
+/* 分類：伯虎手作烘焙（冷凍）／恆春生活選品（常溫，運費固定） */
+const CAT_FOOD = "伯虎手作烘焙", CAT_GOODS = "恆春生活選品";
+const catOf = p => p.cat === CAT_GOODS ? CAT_GOODS : CAT_FOOD;
+const optsOf = p => String(p.opts||"").split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean);
+const keysOf = p => { const o = optsOf(p); return o.length ? o.map(x => p.id+"|"+x) : [p.id]; };
 
 try {
   const [sSnap, pSnap] = await Promise.all([ getDoc(doc(db,"shop_settings","main")), getDocs(collection(db,"shop_products")) ]);
@@ -194,7 +200,7 @@ $("#intro").textContent = S.intro;
     return `<div class="blk"><h3>${esc(k.t)}</h3><p>${esc(body)}</p></div>`;
   }).join("");
 })();
-products.forEach(p => qty[p.id] = 0);
+products.forEach(p => keysOf(p).forEach(k => qty[k] = 0));
 
 if (!S.open) {
   $("#items").innerHTML = "";
@@ -204,25 +210,32 @@ if (!S.open) {
   $("#bar").classList.add("hide");
 } else if (products.length) {
   const TEX = ["t1","t2","t3","t4","t5","t6","t7","t8"];
-  $("#items").innerHTML = products.map((p,i) => `
-    <article class="prod ${p.soldOut ? "out" : ""}">
+  const step = (k, label) => `<div class="step">
+            <button data-id="${esc(k)}" data-d="-1" aria-label="減少 ${esc(label)}">−</button>
+            <span data-q="${esc(k)}">0</span>
+            <button data-id="${esc(k)}" data-d="1" aria-label="增加 ${esc(label)}">＋</button>
+          </div>`;
+  let n = 0;
+  const card = (p, i) => { const os = optsOf(p), g = catOf(p) === CAT_GOODS; n++; return `
+    <article class="prod ${g ? "g" : ""} ${p.soldOut ? "out" : ""}">
       <div class="strip">
         <img src="${p.image || `img/${TEX[i % TEX.length]}.jpg`}" alt="${esc(p.name)}" loading="lazy">
-        <div class="lb"><b>${String(i+1).padStart(3,"0")}.</b>${esc(p.name)}</div>
+        <div class="lb"><b>${String(n).padStart(3,"0")}.</b>${esc(p.name)}</div>
       </div>
       <div class="row">
         <div class="meta">${p.tag ? `<div class="tag">${esc(p.tag)}</div>` : ""}${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}</div>
         <div class="buy">
           <span class="pr">${money(p.price)}</span>
-          ${p.soldOut ? `<span class="so">SOLD OUT</span>` : `
-          <div class="step">
-            <button data-id="${p.id}" data-d="-1" aria-label="減少 ${esc(p.name)}">−</button>
-            <span id="q-${p.id}">0</span>
-            <button data-id="${p.id}" data-d="1" aria-label="增加 ${esc(p.name)}">＋</button>
-          </div>`}
+          ${p.soldOut ? `<span class="so">SOLD OUT</span>` : os.length ? "" : step(p.id, p.name)}
         </div>
       </div>
-    </article>`).join("");
+      ${!p.soldOut && os.length ? `<div class="opts">${os.map(o => `<div class="o"><span>${esc(o)}</span>${step(p.id+"|"+o, p.name+" "+o)}</div>`).join("")}</div>` : ""}
+    </article>`; };
+  const food = products.filter(p => catOf(p) === CAT_FOOD), goods = products.filter(p => catOf(p) === CAT_GOODS);
+  const head = (t, en, note) => `<div class="catH"><h3>${t}</h3><div class="it">${en}</div>${note ? `<div class="note">${note}</div>` : ""}</div>`;
+  $("#items").innerHTML =
+    (food.length ? (goods.length ? head(CAT_FOOD, "handmade, from the oven", `冷凍宅配 ${money(S.shipFee)}${S.freeShipOver ? `・滿 ${money(S.freeShipOver)} 免運` : ""}`) : "") + food.map(card).join("") : "") +
+    (goods.length ? head(CAT_GOODS, "little things from Hengchun", `常溫寄送 運費 ${money(S.ambFee)}`) + goods.map((p, i) => card(p, i + food.length)).join("") : "");
 } else if (!$("#items").textContent.includes("無法")) {
   $("#items").innerHTML = `<p class="empty">商品準備中。</p>`;
 }
@@ -230,23 +243,29 @@ if (!S.open) {
 $("#items").addEventListener("click", e => {
   const b = e.target.closest("button[data-id]"); if (!b) return;
   const id = b.dataset.id;
-  qty[id] = Math.max(0, Math.min(99, qty[id] + Number(b.dataset.d)));
-  $("#q-"+id).textContent = qty[id];
+  qty[id] = Math.max(0, Math.min(99, (qty[id]||0) + Number(b.dataset.d)));
+  document.querySelector(`[data-q="${CSS.escape(id)}"]`).textContent = qty[id];
   calc();
 });
 
 const ymd = d => d.toLocaleDateString("sv-SE");
 const minD = new Date(); minD.setDate(minD.getDate() + Number(S.leadDays||0));
 $("#date").min = ymd(minD); $("#date").value = ymd(minD);
-if (S.freeShipOver) $("#menuHint").textContent = `按 ＋ 放進這一箱，滿 ${money(S.freeShipOver)} 免運`;
-$("#shipNote").textContent = `冷凍宅配運費 ${money(S.shipFee)}` + (S.freeShipOver ? `，滿 ${money(S.freeShipOver)} 免運` : "") + `，最快 ${S.leadDays} 天後到貨。`;
+if (S.freeShipOver) $("#menuHint").textContent = `按 ＋ 放進這一箱，烘焙品滿 ${money(S.freeShipOver)} 免運`;
+$("#shipNote").textContent = `冷凍宅配運費 ${money(S.shipFee)}` + (S.freeShipOver ? `，烘焙品滿 ${money(S.freeShipOver)} 免運` : "") + `，最快 ${S.leadDays} 天後到貨。` + (products.some(p => catOf(p) === CAT_GOODS) ? `恆春生活選品另以常溫寄送，運費 ${money(S.ambFee)}。` : "");
 
+const qOf = p => keysOf(p).reduce((s,k) => s + (qty[k]||0), 0);
 function calc(){
-  const sub = products.reduce((s,p) => s + p.price*(qty[p.id]||0), 0);
-  const ship = sub === 0 ? 0 : (S.freeShipOver && sub >= S.freeShipOver ? 0 : Number(S.shipFee));
-  totals = { sub, ship, total: sub+ship };
+  const part = c => products.filter(p => catOf(p) === c).reduce((s,p) => s + p.price*qOf(p), 0);
+  const food = part(CAT_FOOD), goods = part(CAT_GOODS), sub = food + goods;
+  /* 冷凍運費只看烘焙品；選品常溫另寄，不論金額固定運費 */
+  const ship = food === 0 ? 0 : (S.freeShipOver && food >= S.freeShipOver ? 0 : Number(S.shipFee));
+  const amb = goods === 0 ? 0 : Number(S.ambFee ?? 70);
+  totals = { sub, ship, amb, total: sub+ship+amb };
   $("#sSub").textContent = money(sub);
-  $("#sShip").textContent = (sub>0 && ship===0) ? "免運" : money(ship);
+  $("#sShip").textContent = food === 0 ? money(0) : ship === 0 ? "免運" : money(ship);
+  document.querySelectorAll(".amb").forEach(el => el.classList.toggle("hide", goods === 0));
+  $("#sAmb").textContent = money(amb);
   $("#sTotal").textContent = $("#barTotal").textContent = money(totals.total);
   $("#next").disabled = sub === 0;
 }
@@ -269,8 +288,8 @@ $("#next").addEventListener("click", async () => {
   const now = new Date();
   const order = {
     orderNo: "BH" + ymd(now).replace(/-/g,"").slice(2) + String(Math.floor(Math.random()*9000)+1000),
-    items: products.filter(p => qty[p.id] > 0).map(p => ({ id:p.id, name:p.name, price:p.price, qty:qty[p.id] })),
-    subtotal: totals.sub, shipping: totals.ship, total: totals.total,
+    items: products.flatMap(p => { const os = optsOf(p); return (os.length ? os.map(o => [p.id+"|"+o, p.name+"（"+o+"）"]) : [[p.id, p.name]]).filter(([k]) => qty[k] > 0).map(([k, nm]) => ({ id:p.id, name:nm, price:p.price, qty:qty[k], cat:catOf(p) })); }),
+    subtotal: totals.sub, shipping: totals.ship + totals.amb, shipFrozen: totals.ship, shipAmbient: totals.amb, total: totals.total,
     name: v("#name"), phone, addr: v("#addr"), date: v("#date"), memo: v("#memo"), payer: v("#payer"),
     status: "pending", createdAt: serverTimestamp()
   };

@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS = {
   lineOaId: "",
   lineQr: "",
   shipFee: 180,
+  ambFee: 70,          // 恆春生活選品：常溫運費，不論金額
   freeShipOver: 1500,
   leadDays: 4
 };
