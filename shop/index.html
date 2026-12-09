@@ -262,6 +262,7 @@ if (!S.open) {
     list.forEach(p => keysOf(p).forEach(k => { const el = document.querySelector(`[data-q="${CSS.escape(k)}"]`); if (el) el.textContent = qty[k] || 0; }));
   };
   renderMenu();
+  if (/^#menu-/.test(location.hash)) setTimeout(() => $("#menu").scrollIntoView(), 300);
   addEventListener("hashchange", () => { if (/^#menu/.test(location.hash)) { renderMenu(); $("#menu").scrollIntoView({ behavior:"smooth" }); } });
 } else if (!$("#items").textContent.includes("無法")) {
   $("#items").innerHTML = `<p class="empty">商品準備中。</p>`;
