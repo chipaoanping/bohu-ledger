@@ -190,7 +190,7 @@ main{padding-bottom:80px}
       <div class="field" style="flex:1"><label>售價</label><input id="p-price" type="number" inputmode="numeric"></div>
       <div class="field" style="flex:1"><label>標籤（選填，如 限定、六入）</label><input id="p-tag" maxlength="30"></div>
     </div>
-    <div class="field"><label>分類</label><select id="p-cat"><option value="伯虎手作烘焙">伯虎手作烘焙（冷凍）</option><option value="恆春生活選品">恆春生活選品（常溫）</option></select></div>
+    <div class="field"><label>分類</label><select id="p-cat"><option value="伯虎 麵包">伯虎 麵包（冷凍）</option><option value="伯虎 甜點">伯虎 甜點（冷凍）</option><option value="限量抹醬">限量抹醬（隨冷凍寄）</option><option value="恆春生活選品">恆春選品（常溫）</option></select></div>
     <div class="field"><label>款式（選填，用逗號分開，例如 玫瑰,龍涎；客人會分別選數量）</label><input id="p-opts" maxlength="300"></div>
     <div class="field"><label>描述</label><textarea id="p-desc" maxlength="2000" rows="6"></textarea></div>
     <div class="field"><label>排序（數字小的排前面）</label><input id="p-sort" type="number" inputmode="numeric"></div>
@@ -412,7 +412,7 @@ function openEditor(p){
   $("#mTitle").textContent = p ? "編輯商品" : "新增商品";
   $("#p-name").value = p?.name||""; $("#p-price").value = p?.price??""; $("#p-tag").value = p?.tag||"";
   $("#p-desc").value = p?.desc||""; $("#p-sort").value = p?.sort ?? (products.length+1);
-  $("#p-cat").value = p?.cat === "恆春生活選品" ? "恆春生活選品" : "伯虎手作烘焙"; $("#p-opts").value = p?.opts||"";
+  $("#p-cat").value = ["伯虎 麵包","伯虎 甜點","限量抹醬","恆春生活選品"].includes(p?.cat) ? p.cat : /抹醬/.test(p?.name||"") ? "限量抹醬" : /可麗露|薄餅|布丁|甜點/.test(p?.name||"") ? "伯虎 甜點" : "伯虎 麵包"; $("#p-opts").value = p?.opts||"";
   $("#p-active").checked = p ? !!p.active : true; $("#p-soldOut").checked = !!p?.soldOut;
   $("#pDel").classList.toggle("hide", !p);
   showImg("#pPrev", pImage, "無圖片");

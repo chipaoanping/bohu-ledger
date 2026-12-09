@@ -31,7 +31,7 @@
         <h2 class="cap">Navigate</h2>
         <div class="it">點一下，跳到那一段</div>
         <ul>
-          <li><a href="#menu"><b>001.</b>選品</a></li>
+          <li><a href="#menu"><b>001.</b>選你愛的</a></li>
           <li><a href="#how"><b>003.</b>流程</a></li>
           <li><a href="#recv"><b>002.</b>收件</a></li>
           <li><a href="#keep"><b>004.</b>保存</a></li>
@@ -47,7 +47,7 @@
       <div class="txt">
         <div class="it">our story</div>
         <p id="intro"></p>
-        <a class="more cap" href="#menu">看選品 <span aria-hidden="true">→</span></a>
+        <a class="more cap" href="#menu">選你愛的 <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -56,7 +56,7 @@
 
   <div id="formArea">
     <div class="shead" id="menu">
-      <h2>選品<span class="cap">The Menu</span></h2>
+      <h2 id="menuTitle">選你愛的<span class="cap">The Menu</span></h2>
       <div class="it" id="menuHint">按 ＋ 放進這一箱</div>
     </div>
     <div class="menu" id="items"><p class="empty">載入中…</p></div>
@@ -65,9 +65,9 @@
       <div class="pic">
         <img src="img/drink.jpg" alt="木桌上的一杯特調" loading="lazy">
         <div class="t"><div class="cap">How to order</div><div class="it" style="color:#f7f3ec">訂購流程</div></div>
-        <div class="card"><div class="cap">冷凍宅配<br>恆春直送</div><div class="it">frozen, sent with care</div></div>
+        <div class="card"><div class="cap">恆春直送</div><div class="it">sent with care</div></div>
       </div>
-      <div class="cell"><span class="dot on"></span><h3><b>001.</b>選品</h3><p>在上方挑好品項與數量，合計會在畫面下方顯示。</p></div>
+      <div class="cell"><span class="dot on"></span><h3><b>001.</b>選你愛的</h3><p>在上方點進想要的分類，挑好品項與數量，合計會在畫面下方顯示。</p></div>
       <div class="cell"><span class="dot"></span><h3><b>002.</b>填寫收件</h3><p>留下收件人、手機、地址與希望到貨日。</p></div>
       <div class="cell"><span class="dot"></span><h3><b>003.</b>LINE Pay 付款</h3><p>送出後會出現收款碼，掃碼付款並輸入金額。</p></div>
       <div class="cell"><span class="dot"></span><h3><b>004.</b>傳到官方 LINE</h3><p>按「我已完成付款」把訂單傳給我們，核對後回覆確認。</p></div>
@@ -169,12 +169,23 @@ const db = getFirestore(initializeApp(firebaseConfig));
 const $ = s => document.querySelector(s);
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); };
 
+let renderMenu = () => {};
 let S = { ...DEFAULT_SETTINGS }, products = [], qty = {}, totals = { sub:0, ship:0, amb:0, total:0 }, lastOrder = null;
 /* 分類：伯虎手作烘焙（冷凍）／恆春生活選品（常溫，運費固定） */
 const CAT_FOOD = "伯虎手作烘焙", CAT_GOODS = "恆春生活選品";
 const catOf = p => p.cat === CAT_GOODS ? CAT_GOODS : CAT_FOOD;
+/* 首頁四個分項：點進去才看到那一類的商品（商品的 cat 存分項名稱；恆春選品沿用「恆春生活選品」，運費算常溫） */
+const GROUPS = [
+  { id:"bread",   name:"伯虎 麵包", en:"bread, from the oven",       cat:"伯虎 麵包" },
+  { id:"dessert", name:"伯虎 甜點", en:"something sweet",            cat:"伯虎 甜點" },
+  { id:"spread",  name:"限量抹醬",  en:"limited spreads",            cat:"限量抹醬" },
+  { id:"goods",   name:"恆春選品",  en:"little things from Hengchun", cat:CAT_GOODS }
+];
+const grpOf = p => { const g = GROUPS.find(g => g.cat === p.cat); if (g) return g.id; if (catOf(p) === CAT_GOODS) return "goods";
+  return /抹醬/.test(p.name) ? "spread" : /可麗露|薄餅|布丁|甜點|蛋糕|塔/.test(p.name) ? "dessert" : "bread"; };
 const optsOf = p => String(p.opts||"").split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean);
 const keysOf = p => { const o = optsOf(p); return o.length ? o.map(x => p.id+"|"+x) : [p.id]; };
+const qOf = p => keysOf(p).reduce((s,k) => s + (qty[k]||0), 0);
 
 try {
   const [sSnap, pSnap] = await Promise.all([ getDoc(doc(db,"shop_settings","main")), getDocs(collection(db,"shop_products")) ]);
@@ -231,11 +242,27 @@ if (!S.open) {
       </div>
       ${!p.soldOut && os.length ? `<div class="opts">${os.map(o => `<div class="o"><span>${esc(o)}</span>${step(p.id+"|"+o, p.name+" "+o)}</div>`).join("")}</div>` : ""}
     </article>`; };
-  const food = products.filter(p => catOf(p) === CAT_FOOD), goods = products.filter(p => catOf(p) === CAT_GOODS);
   const head = (t, en, note) => `<div class="catH"><h3>${t}</h3><div class="it">${en}</div>${note ? `<div class="note">${note}</div>` : ""}</div>`;
-  $("#items").innerHTML =
-    (food.length ? (goods.length ? head(CAT_FOOD, "handmade, from the oven", `冷凍宅配 ${money(S.shipFee)}${S.freeShipOver ? `・滿 ${money(S.freeShipOver)} 免運` : ""}`) : "") + food.map(card).join("") : "") +
-    (goods.length ? head(CAT_GOODS, "little things from Hengchun", `常溫寄送 運費 ${money(S.ambFee)}`) + goods.map((p, i) => card(p, i + food.length)).join("") : "");
+  const noteOf = g => g.id === "goods" ? `常溫寄送 運費 ${money(S.ambFee)}` : `冷凍宅配 ${money(S.shipFee)}${S.freeShipOver ? `・烘焙品滿 ${money(S.freeShipOver)} 免運` : ""}`;
+  const coverOf = (g, list) => (list.find(p => p.image && !p.soldOut) || list[0] || {}).image || `img/${TEX[GROUPS.indexOf(g) % TEX.length]}.jpg`;
+  renderMenu = () => {
+    const gid = (location.hash.match(/^#menu-(\w+)/) || [])[1], g = GROUPS.find(x => x.id === gid);
+    n = 0;
+    if (!g) {
+      $("#menuHint").textContent = "點一個分類，看看裡面有什麼";
+      $("#items").innerHTML = `<div class="tiles">${GROUPS.map(x => { const list = products.filter(p => grpOf(p) === x.id); if (!list.length) return "";
+        const picked = list.reduce((s, p) => s + qOf(p), 0);
+        return `<a class="tile" href="#menu-${x.id}"><img src="${coverOf(x, list)}" alt="${esc(x.name)}" loading="lazy"><span class="tl"><b>${esc(x.name)}</b><i>${esc(x.en)}</i><small>${list.length} 項${picked ? `・已選 ${picked}` : ""}</small></span></a>`; }).join("")}</div>`;
+      return;
+    }
+    const list = products.filter(p => grpOf(p) === g.id);
+    $("#menuHint").textContent = g.id === "goods" ? "按 ＋ 放進這一箱" : (S.freeShipOver ? `按 ＋ 放進這一箱，烘焙品滿 ${money(S.freeShipOver)} 免運` : "按 ＋ 放進這一箱");
+    $("#items").innerHTML = `<a class="back cap" href="#menu">← 選你愛的</a>` + head(g.name, g.en, noteOf(g)) + list.map(card).join("") +
+      `<div class="gonext">${GROUPS.filter(x => x.id !== g.id && products.some(p => grpOf(p) === x.id)).map(x => `<a href="#menu-${x.id}">${esc(x.name)} →</a>`).join("")}</div>`;
+    list.forEach(p => keysOf(p).forEach(k => { const el = document.querySelector(`[data-q="${CSS.escape(k)}"]`); if (el) el.textContent = qty[k] || 0; }));
+  };
+  renderMenu();
+  addEventListener("hashchange", () => { if (/^#menu/.test(location.hash)) { renderMenu(); $("#menu").scrollIntoView({ behavior:"smooth" }); } });
 } else if (!$("#items").textContent.includes("無法")) {
   $("#items").innerHTML = `<p class="empty">商品準備中。</p>`;
 }
@@ -251,10 +278,8 @@ $("#items").addEventListener("click", e => {
 const ymd = d => d.toLocaleDateString("sv-SE");
 const minD = new Date(); minD.setDate(minD.getDate() + Number(S.leadDays||0));
 $("#date").min = ymd(minD); $("#date").value = ymd(minD);
-if (S.freeShipOver) $("#menuHint").textContent = `按 ＋ 放進這一箱，烘焙品滿 ${money(S.freeShipOver)} 免運`;
 $("#shipNote").textContent = `冷凍宅配運費 ${money(S.shipFee)}` + (S.freeShipOver ? `，烘焙品滿 ${money(S.freeShipOver)} 免運` : "") + `，最快 ${S.leadDays} 天後到貨。` + (products.some(p => catOf(p) === CAT_GOODS) ? `恆春生活選品另以常溫寄送，運費 ${money(S.ambFee)}。` : "");
 
-const qOf = p => keysOf(p).reduce((s,k) => s + (qty[k]||0), 0);
 function calc(){
   const part = c => products.filter(p => catOf(p) === c).reduce((s,p) => s + p.price*qOf(p), 0);
   const food = part(CAT_FOOD), goods = part(CAT_GOODS), sub = food + goods;

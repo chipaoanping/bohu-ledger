@@ -227,3 +227,17 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink)}
   .bar .in2{padding:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 首頁四個分項 */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2.4vw,18px);padding-top:6px}
+.tile{position:relative;display:block;overflow:hidden;color:#f7f3ec;text-decoration:none;aspect-ratio:4/5;background:#e9e2d6}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+.tile:hover img{transform:scale(1.03)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(30,24,18,.66))}
+.tile .tl{position:absolute;left:clamp(12px,3vw,20px);right:12px;bottom:clamp(12px,3vw,18px);z-index:1;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.tile .tl b{font-weight:400;font-size:clamp(17px,3.4vw,22px);letter-spacing:.18em}
+.tile .tl i{font-family:var(--it);font-size:clamp(13px,2.4vw,16px);opacity:.9}
+.tile .tl small{font-size:11.5px;letter-spacing:.12em;opacity:.85;margin-top:4px}
+.back{display:inline-block;margin:6px 0 0;color:var(--soft);text-decoration:none;font-size:12px;letter-spacing:.2em}
+.gonext{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;padding:8px 0 18px}
+.gonext a{color:var(--ink);font-size:13.5px;letter-spacing:.14em;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
