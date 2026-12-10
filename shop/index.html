@@ -7,6 +7,7 @@
 <title>宅配訂購｜伯虎在二樓 BUT WHO</title>
 <meta name="description" content="伯虎在二樓 宅配訂購｜恆春百年老屋的二樓，冷凍直送">
 <meta property="og:image" content="https://chipaoanping.github.io/bohu-ledger/shop/img/hero.jpg">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
@@ -144,7 +145,8 @@
     <div class="steps">
       <ol>
         <li>用 LINE 掃描收款碼，輸入收款碼下方的金額完成付款</li>
-        <li>按「我已完成付款」，訂單內容會自動複製，跳到伯虎官方 LINE 後貼上傳送</li>
+        <li>付款完成後，把 LINE Pay 的付款完成畫面截圖</li>
+        <li>按「我已完成付款」，訂單內容會自動複製，跳到伯虎官方 LINE 後，貼上訂單並附上截圖傳送</li>
         <li>我們核對款項後在 LINE 回覆，訂單就此成立</li>
       </ol>
       <div class="btns">
@@ -161,11 +163,28 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { firebaseConfig, SDK, DEFAULT_SETTINGS, DESC_IMG, esc, money } from "./firebase-config.js";
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, doc, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* 讀資料改用 Firestore REST：先只抓文字欄位，畫面馬上出來，照片之後一張張補上；送單時才載入 Firebase SDK */
+const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+const fsVal = v => v == null ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue)
+  : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "nullValue" in v ? null
+  : "arrayValue" in v ? (v.arrayValue.values || []).map(fsVal) : "mapValue" in v ? fsObj(v.mapValue.fields) : "timestampValue" in v ? v.timestampValue : null;
+const fsObj = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, fsVal(v)]));
+const fsGet = async (path, fields) => {
+  const q = new URLSearchParams({ key: firebaseConfig.apiKey }); if (!path.includes("/")) q.set("pageSize", "300"); (fields || []).forEach(f => q.append("mask.fieldPaths", f));
+  const r = await fetch(`${FS}/${path}?${q}`); if (r.status === 404) return null; if (!r.ok) throw new Error("Firestore " + r.status); return r.json();
+};
+const P_FIELDS = ["name","price","tag","cat","opts","desc","sort","active","soldOut"];
+const S_FIELDS = ["open","closedText","lineUrl","shipFee","freeShipOver","ambFee","leadDays","intro","care"];
+let sdkP = null;
+const sdk = () => sdkP ||= Promise.all([
+  import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+  import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+]).then(([a, f]) => ({ db: f.getFirestore(a.initializeApp(firebaseConfig)), addDoc: f.addDoc, collection: f.collection, serverTimestamp: f.serverTimestamp }))
+  .catch(e => { sdkP = null; throw e; });
+const CACHE = "bohu-shop-v1";
 
 (async () => {
-const db = getFirestore(initializeApp(firebaseConfig));
 const $ = s => document.querySelector(s);
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); };
 
@@ -188,13 +207,20 @@ const optsOf = p => String(p.opts||"").split(/[,，、\n]/).map(x=>x.trim()).fil
 const keysOf = p => { const o = optsOf(p); return o.length ? o.map(x => p.id+"|"+x) : [p.id]; };
 const qOf = p => keysOf(p).reduce((s,k) => s + (qty[k]||0), 0);
 
+let cached = null;
+try { cached = JSON.parse(localStorage.getItem(CACHE) || "null"); } catch {}
 try {
-  const [sSnap, pSnap] = await Promise.all([ getDoc(doc(db,"shop_settings","main")), getDocs(collection(db,"shop_products")) ]);
-  if (sSnap.exists()) S = { ...S, ...sSnap.data() };
-  products = pSnap.docs.map(d => ({ id:d.id, ...d.data() })).filter(p => p.active).sort((a,b)=>(a.sort??99)-(b.sort??99));
+  const [sDoc, pList] = await Promise.all([ fsGet("shop_settings/main", S_FIELDS), fsGet("shop_products", [...P_FIELDS]).then(j => j) ]);
+  if (sDoc) S = { ...S, ...fsObj(sDoc.fields) };
+  products = (pList?.documents || []).map(d => ({ id: d.name.split("/").pop(), ...fsObj(d.fields) }))
+    .filter(p => p.active).sort((a,b)=>(a.sort??99)-(b.sort??99));
+  const old = new Map((cached?.products || []).map(p => [p.id, p]));
+  products.forEach(p => { const o = old.get(p.id); if (o?.image && o.image.startsWith("img/")) p.image = o.image; });
+  try { localStorage.setItem(CACHE, JSON.stringify({ S, products: products.map(({ image, descImg, ...p }) => p) })); } catch {}
 } catch (e) {
   console.error(e);
-  $("#items").innerHTML = `<p class="empty">目前無法載入商品，請稍後再試。</p>`;
+  if (cached) { S = { ...S, ...cached.S }; products = cached.products || []; }
+  else $("#items").innerHTML = `<p class="empty">目前無法載入商品，請稍後再試。</p>`;
 }
 
 $("#intro").textContent = S.intro;
@@ -266,6 +292,13 @@ if (!S.open) {
   renderMenu();
   if (/^#menu-/.test(location.hash)) setTimeout(() => $("#menu").scrollIntoView(), 300);
   addEventListener("hashchange", () => { if (/^#menu/.test(location.hash)) { renderMenu(); $("#menu").scrollIntoView({ behavior:"smooth" }); } });
+  /* 照片另外抓：每個商品一個請求，先到先補，補完重畫一次（數量會保留） */
+  let pending = 0, timer = 0;
+  const redraw = () => { clearTimeout(timer); timer = setTimeout(renderMenu, 120); };
+  products.forEach(p => { pending++;
+    fsGet(`shop_products/${p.id}`, ["image","descImg"]).then(d => { const f = fsObj(d?.fields); if (f.image) p.image = f.image; if (f.descImg) p.descImg = f.descImg; if (f.image || f.descImg) redraw(); })
+      .catch(console.error).finally(() => { if (--pending === 0) { (window.requestIdleCallback || setTimeout)(() => { sdk().catch(() => {}); fsGet("shop_settings/main", ["lineQr"]).then(d => { const q = fsObj(d?.fields).lineQr; if (q) S.lineQr = q; }).catch(()=>{}); }); } });
+  });
 } else if (!$("#items").textContent.includes("無法")) {
   $("#items").innerHTML = `<p class="empty">商品準備中。</p>`;
 }
@@ -320,10 +353,11 @@ $("#next").addEventListener("click", async () => {
     items: products.flatMap(p => { const os = optsOf(p); return (os.length ? os.map(o => [p.id+"|"+o, p.name+"（"+o+"）"]) : [[p.id, p.name]]).filter(([k]) => qty[k] > 0).map(([k, nm]) => ({ id:p.id, name:nm, price:p.price, qty:qty[k], cat:catOf(p) })); }),
     subtotal: totals.sub, shipping: totals.ship + totals.amb, shipFrozen: totals.ship, shipAmbient: totals.amb, total: totals.total,
     name: v("#name"), phone, addr: v("#addr"), date: v("#date"), memo: v("#memo"), payer: v("#payer"),
-    status: "pending", createdAt: serverTimestamp()
+    status: "pending", createdAt: null
   };
   try {
-    await addDoc(collection(db,"shop_orders"), order);
+    const F = await sdk(); order.createdAt = F.serverTimestamp();
+    await F.addDoc(F.collection(F.db,"shop_orders"), order);
   } catch (e) {
     console.error(e); toast("送出失敗，請稍後再試");
     btn.disabled = false; btn.innerHTML = `前往付款 <span aria-hidden="true">→</span>`; return;
@@ -331,6 +365,7 @@ $("#next").addEventListener("click", async () => {
   lastOrder = order;
   $("#oNo").textContent = "NO. " + order.orderNo;
   $("#payAmt").textContent = money(order.total);
+  if (!S.lineQr) { try { S.lineQr = fsObj((await fsGet("shop_settings/main", ["lineQr"]))?.fields).lineQr || ""; } catch {} }
   if (S.lineQr) $("#qrImg").src = S.lineQr; else $("#qrImg").replaceWith(Object.assign(document.createElement("p"),{textContent:"收款碼尚未設定，請直接聯繫伯虎官方 LINE",style:"font-size:14px;padding:40px 0"}));
   $("#addLine").href = lineUrl();
   $("#shop").classList.add("hide"); $("#bar").classList.add("hide"); $("#pay").classList.remove("hide");

@@ -119,7 +119,7 @@ main{padding-bottom:80px}
     <section id="tab-orders">
       <div class="toolbar" id="chips"></div>
       <div class="toolbar">
-        <input class="search" id="q" placeholder="搜尋訂單編號、姓名、電話、付款名稱">
+        <input class="search" id="q" placeholder="搜尋訂單編號、姓名、電話、付款名稱、金額">
         <button class="mini" id="csv">匯出 CSV</button>
       </div>
       <div id="orderList"></div>
@@ -286,7 +286,7 @@ const fmtTime = ts => ts?.toDate ? ts.toDate().toLocaleString("zh-TW",{month:"nu
 function visible(){
   const q = $("#q").value.trim().toLowerCase();
   return orders.filter(o => (filter==="all" || o.status===filter) &&
-    (!q || [o.orderNo,o.name,o.phone,o.payer].some(x => String(x||"").toLowerCase().includes(q))));
+    (!q || [o.orderNo,o.name,o.phone,o.payer,o.total,Number(o.total||0).toLocaleString()].some(x => String(x??"").toLowerCase().includes(q))));
 }
 function renderOrders(){
   const count = k => k==="all" ? orders.length : orders.filter(o=>o.status===k).length;
@@ -297,7 +297,7 @@ function renderOrders(){
     <article class="order ${o.status}" data-id="${o.id}">
       <div class="sum" data-toggle="${o.id}">
         <span class="no">${esc(o.orderNo)}</span><span class="amt">${money(o.total)}</span>
-        <span class="t">${fmtTime(o.createdAt)}・${esc(o.name)}・到貨 ${esc(o.date)}</span><span class="pill ${o.status}">${STATUS[o.status]||o.status}</span>
+        <span class="t">${fmtTime(o.createdAt)}・付款名稱 <b style="color:var(--ink)">${esc(o.payer||"—")}</b>・收件 ${esc(o.name)}・到貨 ${esc(o.date)}</span><span class="pill ${o.status}">${STATUS[o.status]||o.status}</span>
       </div>
       ${openId===o.id ? detail(o) : ""}
     </article>`).join("") : `<p class="empty">沒有符合的訂單</p>`;
