@@ -205,6 +205,11 @@ const grpOf = p => { const g = GROUPS.find(g => g.cat === p.cat); if (g) return 
 /* 抹醬買一送一：到 2026/12/15 晚上 12 點（台灣時間）自動結束 */
 const PROMO_END = new Date("2026-12-16T00:00:00+08:00");
 const bogo = p => Date.now() < PROMO_END.getTime() && grpOf(p) === "spread";
+/* 單品直連：#gangkou、#cheese 這類短網址，或 #p-商品ID，會直接打開該分類並捲到那個商品 */
+const LINK_ALIAS = { gangkou: "港口茶奶酥抹醬", cheese: "起司奶油抹醬" };
+const pickFromHash = () => { const h = location.hash.slice(1); if (!h) return null;
+  if (h.startsWith("p-")) return products.find(p => p.id === h.slice(2)) || null;
+  const kw = LINK_ALIAS[h]; return kw ? products.find(p => String(p.name || "").includes(kw)) || null : null; };
 const descImgOf = p => p.descImg || (Object.entries(DESC_IMG).find(([k]) => String(p.name||"").includes(k)) || [])[1] || "";
 const optsOf = p => String(p.opts||"").split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean);
 const keysOf = p => { const o = optsOf(p); return o.length ? o.map(x => p.id+"|"+x) : [p.id]; };
@@ -258,7 +263,7 @@ if (!S.open) {
           </div>`;
   let n = 0;
   const card = (p, i) => { const os = optsOf(p), g = catOf(p) === CAT_GOODS; n++; return `
-    <article class="prod ${g ? "g" : ""} ${p.soldOut ? "out" : ""}">
+    <article class="prod ${g ? "g" : ""} ${p.soldOut ? "out" : ""}" id="p-${esc(p.id)}">
       <div class="strip">
         <img src="${p.image || `img/${TEX[i % TEX.length]}.jpg`}" alt="${esc(p.name)}" loading="lazy">
         <div class="lb"><b>${String(n).padStart(3,"0")}.</b>${esc(p.name)}</div>
@@ -277,7 +282,7 @@ if (!S.open) {
   const noteOf = g => g.id === "goods" ? `常溫寄送 運費 ${money(S.ambFee)}` : `${g.id === "spread" && Date.now() < PROMO_END.getTime() ? "12/15 前買一送一・" : ""}${g.id === "spread" ? "低溫宅配" : "冷凍宅配"} ${money(S.shipFee)}${S.freeShipOver ? `・烘焙品滿 ${money(S.freeShipOver)} 免運` : ""}`;
   const coverOf = (g, list) => (list.find(p => p.image && !p.soldOut) || list[0] || {}).image || `img/${TEX[GROUPS.indexOf(g) % TEX.length]}.jpg`;
   renderMenu = () => {
-    const gid = (location.hash.match(/^#menu-(\w+)/) || [])[1], g = GROUPS.find(x => x.id === gid);
+    const pick = pickFromHash(), gid = pick ? grpOf(pick) : (location.hash.match(/^#menu-(\w+)/) || [])[1], g = GROUPS.find(x => x.id === gid);
     n = 0;
     if (!g) {
       $("#menuHint").textContent = "點一個分類，看看裡面有什麼";
@@ -293,8 +298,9 @@ if (!S.open) {
     list.forEach(p => keysOf(p).forEach(k => { const el = document.querySelector(`[data-q="${CSS.escape(k)}"]`); if (el) el.textContent = qty[k] || 0; }));
   };
   renderMenu();
-  if (/^#menu-/.test(location.hash)) setTimeout(() => $("#menu").scrollIntoView(), 300);
-  addEventListener("hashchange", () => { if (/^#menu/.test(location.hash)) { renderMenu(); $("#menu").scrollIntoView({ behavior:"smooth" }); } });
+  const goPick = smooth => { const p = pickFromHash(), el = p && document.getElementById("p-" + p.id); (el || $("#menu")).scrollIntoView(smooth ? { behavior:"smooth" } : undefined); };
+  if (/^#menu-/.test(location.hash) || pickFromHash()) setTimeout(() => goPick(false), 300);
+  addEventListener("hashchange", () => { if (/^#menu/.test(location.hash) || pickFromHash()) { renderMenu(); goPick(true); } });
   /* 照片另外抓：每個商品一個請求，先到先補，補完重畫一次（數量會保留） */
   let pending = 0, timer = 0;
   const redraw = () => { clearTimeout(timer); timer = setTimeout(renderMenu, 120); };
