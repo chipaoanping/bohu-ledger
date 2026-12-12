@@ -202,6 +202,9 @@ const GROUPS = [
 ];
 const grpOf = p => { const g = GROUPS.find(g => g.cat === p.cat); if (g) return g.id; if (catOf(p) === CAT_GOODS) return "goods";
   return /抹醬/.test(p.name) ? "spread" : /可麗露|薄餅|布丁|甜點|蛋糕|塔/.test(p.name) ? "dessert" : "bread"; };
+/* 抹醬買一送一：到 2026/12/15 晚上 12 點（台灣時間）自動結束 */
+const PROMO_END = new Date("2026-12-16T00:00:00+08:00");
+const bogo = p => Date.now() < PROMO_END.getTime() && grpOf(p) === "spread";
 const descImgOf = p => p.descImg || (Object.entries(DESC_IMG).find(([k]) => String(p.name||"").includes(k)) || [])[1] || "";
 const optsOf = p => String(p.opts||"").split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean);
 const keysOf = p => { const o = optsOf(p); return o.length ? o.map(x => p.id+"|"+x) : [p.id]; };
@@ -261,7 +264,7 @@ if (!S.open) {
         <div class="lb"><b>${String(n).padStart(3,"0")}.</b>${esc(p.name)}</div>
       </div>
       <div class="row">
-        <div class="meta">${p.tag ? `<div class="tag">${esc(p.tag)}</div>` : ""}${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}</div>
+        <div class="meta">${bogo(p) ? `<div class="promo">買一送一・到 12/15 止<span>每買 1 罐，加贈同款 1 罐</span></div>` : ""}${p.tag ? `<div class="tag">${esc(p.tag)}</div>` : ""}${p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ""}</div>
         <div class="buy">
           <span class="pr">${money(p.price)}</span>
           ${p.soldOut ? `<span class="so">SOLD OUT</span>` : os.length ? "" : step(p.id, p.name)}
@@ -271,7 +274,7 @@ if (!S.open) {
       ${!p.soldOut && os.length ? `<div class="opts">${os.map(o => `<div class="o"><span>${esc(o)}</span>${step(p.id+"|"+o, p.name+" "+o)}</div>`).join("")}</div>` : ""}
     </article>`; };
   const head = (t, en, note) => `<div class="catH"><h3>${t}</h3><div class="it">${en}</div>${note ? `<div class="note">${note}</div>` : ""}</div>`;
-  const noteOf = g => g.id === "goods" ? `常溫寄送 運費 ${money(S.ambFee)}` : `${g.id === "spread" ? "低溫宅配" : "冷凍宅配"} ${money(S.shipFee)}${S.freeShipOver ? `・烘焙品滿 ${money(S.freeShipOver)} 免運` : ""}`;
+  const noteOf = g => g.id === "goods" ? `常溫寄送 運費 ${money(S.ambFee)}` : `${g.id === "spread" && Date.now() < PROMO_END.getTime() ? "12/15 前買一送一・" : ""}${g.id === "spread" ? "低溫宅配" : "冷凍宅配"} ${money(S.shipFee)}${S.freeShipOver ? `・烘焙品滿 ${money(S.freeShipOver)} 免運` : ""}`;
   const coverOf = (g, list) => (list.find(p => p.image && !p.soldOut) || list[0] || {}).image || `img/${TEX[GROUPS.indexOf(g) % TEX.length]}.jpg`;
   renderMenu = () => {
     const gid = (location.hash.match(/^#menu-(\w+)/) || [])[1], g = GROUPS.find(x => x.id === gid);
@@ -350,7 +353,8 @@ $("#next").addEventListener("click", async () => {
   const now = new Date();
   const order = {
     orderNo: "BH" + ymd(now).replace(/-/g,"").slice(2) + String(Math.floor(Math.random()*9000)+1000),
-    items: products.flatMap(p => { const os = optsOf(p); return (os.length ? os.map(o => [p.id+"|"+o, p.name+"（"+o+"）"]) : [[p.id, p.name]]).filter(([k]) => qty[k] > 0).map(([k, nm]) => ({ id:p.id, name:nm, price:p.price, qty:qty[k], cat:catOf(p) })); }),
+    items: products.flatMap(p => { const os = optsOf(p); return (os.length ? os.map(o => [p.id+"|"+o, p.name+"（"+o+"）"]) : [[p.id, p.name]]).filter(([k]) => qty[k] > 0).map(([k, nm]) => ({ id:p.id, name:nm, price:p.price, qty:qty[k], cat:catOf(p) }))
+      .flatMap(it => bogo(p) ? [it, { ...it, name:"（贈・買一送一）" + it.name, price:0 }] : [it]); }),
     subtotal: totals.sub, shipping: totals.ship + totals.amb, shipFrozen: totals.ship, shipAmbient: totals.amb, total: totals.total,
     name: v("#name"), phone, addr: v("#addr"), date: v("#date"), memo: v("#memo"), payer: v("#payer"),
     status: "pending", createdAt: null
