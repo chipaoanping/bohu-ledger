@@ -302,12 +302,17 @@ if (!S.open) {
   if (/^#menu-/.test(location.hash) || pickFromHash()) setTimeout(() => goPick(false), 300);
   addEventListener("hashchange", () => { if (/^#menu/.test(location.hash) || pickFromHash()) { renderMenu(); goPick(true); } });
   /* 照片另外抓：每個商品一個請求，先到先補，補完重畫一次（數量會保留） */
-  let pending = 0, timer = 0;
-  const redraw = () => { clearTimeout(timer); timer = setTimeout(renderMenu, 120); };
-  products.forEach(p => { pending++;
-    fsGet(`shop_products/${p.id}`, ["image","descImg"]).then(d => { const f = fsObj(d?.fields); if (f.image) p.image = f.image; if (f.descImg) p.descImg = f.descImg; if (f.image || f.descImg) redraw(); })
-      .catch(console.error).finally(() => { if (--pending === 0) { (window.requestIdleCallback || setTimeout)(() => { sdk().catch(() => {}); fsGet("shop_settings/main", ["lineQr"]).then(d => { const q = fsObj(d?.fields).lineQr; if (q) S.lineQr = q; }).catch(()=>{}); }); } });
-  });
+  /* 照片另外抓：用一次清單請求只拿 image／descImg，拿到後重畫一次（數量會保留）；REST 失敗就改用 Firebase SDK 讀 */
+  const applyImgs = list => { const m = new Map(list.map(x => [x.id, x])); let hit = 0;
+    products.forEach(p => { const f = m.get(p.id); if (!f) return; if (f.image) { p.image = f.image; hit++; } if (f.descImg) { p.descImg = f.descImg; hit++; } });
+    if (hit) renderMenu(); };
+  const afterImgs = () => (window.requestIdleCallback || setTimeout)(() => { sdk().catch(() => {}); fsGet("shop_settings/main", ["lineQr"]).then(d => { const q = fsObj(d?.fields).lineQr; if (q) S.lineQr = q; }).catch(()=>{}); });
+  fsGet("shop_products", ["image","descImg"])
+    .then(j => applyImgs((j?.documents || []).map(d => ({ id: d.name.split("/").pop(), ...fsObj(d.fields) }))))
+    .catch(async e => { console.error("照片 REST 讀取失敗，改用 SDK", e);
+      const F = await sdk(); const { getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const snap = await getDocs(F.collection(F.db, "shop_products")); applyImgs(snap.docs.map(d => ({ id: d.id, ...d.data() }))); })
+    .catch(console.error).finally(afterImgs);
 } else if (!$("#items").textContent.includes("無法")) {
   $("#items").innerHTML = `<p class="empty">商品準備中。</p>`;
 }
