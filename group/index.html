@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f1ece3">
 <title>新竹限定團購｜伯虎在二樓 BUT WHO</title>
-<meta name="description" content="伯虎在二樓 新竹巨城團購｜滿 $5,000 送六入可麗露一盒，滿 $10,000 再加碼九折，平日可外送（巨城車程 20 分鐘內）">
+<meta name="description" content="伯虎在二樓 新竹巨城團購｜巨城自取 95 折，滿 $5,000 送六入可麗露一盒、滿 $10,000 全單九折，抹醬買一送一，平日可外送（巨城車程 20 分鐘內）">
 <meta property="og:title" content="新竹限定團購｜伯虎在二樓 BUT WHO">
-<meta property="og:description" content="滿 $5,000 送六入可麗露一盒，滿 $10,000 再加碼九折。巨城 4F 取貨，平日可外送。">
+<meta property="og:description" content="巨城自取 95 折，滿 $5,000 送六入可麗露一盒，滿 $10,000 全單九折，抹醬買一送一。">
 <meta property="og:image" content="https://chipaoanping.github.io/bohu-ledger/preorder/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,7 +128,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <div class="tier"><div class="cap">Over $10,000</div><b>滿 10,000</b><span>再加碼全單九折</span></div>
   </div>
   <div class="rules">
-    <div><b>4F 取貨</b>新竹巨城櫃上</div>
+    <div><b>自取 95 折</b>新竹巨城 4F 櫃上</div>
     <div><b>平日外送</b>車程 20 分鐘內</div>
     <div><b>提前 2 天</b>預訂現烤</div>
   </div>
@@ -139,7 +139,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 
     <div class="shead"><h2>取貨方式<span class="cap">Pick-up / Delivery</span></h2></div>
     <div class="ways">
-      <button class="way on" data-w="pickup"><b>巨城取貨</b><span>每天 11:00–21:00，到 4F 櫃位</span></button>
+      <button class="way on" data-w="pickup"><b>巨城自取・95 折</b><span>每天 11:00–21:00，到 4F 櫃位</span></button>
       <button class="way" data-w="delivery" id="wayDel"><b>平日外送</b><span>週一至週五，訂單滿 $5,000</span></button>
     </div>
 
@@ -161,10 +161,15 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <div class="shead"><h2>金額<span class="cap">Summary</span></h2></div>
     <div class="calc" id="calc"></div>
     <div class="nudge" id="nudge"></div>
+    <div id="giftBox" class="hide">
+      <div class="shead"><h2>贈送的六入可麗露<span class="cap">Pick 6</span></h2><div class="it" id="giftHint">口味任選 6 顆</div></div>
+      <div id="giftItems"></div>
+    </div>
 
     <ul class="note">
-      <li>滿額以優惠前的商品金額計算；滿 $10,000 九折後，六入可麗露一盒照送。</li>
-      <li>贈送的六入可麗露，口味由我們依當天出爐搭配。</li>
+      <li>巨城自取享全單 95 折；滿 $10,000 全單九折（自取與外送都適用，折扣取較優惠的一種，不重複計算）。</li>
+      <li>滿額以折扣前的商品金額計算；打折後，六入可麗露一盒照送，口味任選。</li>
+      <li>罐裝抹醬買一送一，買 1 罐拿 2 罐。</li>
       <li>外送限平日（週一至週五）、新竹巨城車程 20 分鐘內，訂單需滿 $5,000；地址是否在範圍內，我們會在 LINE 跟你確認。</li>
       <li>請至少提前 2 天預訂，我們才來得及備料現烤。</li>
       <li>送出後會整理成一則訊息，請傳到伯虎官方 LINE <a href="https://lin.ee/tHLjPKs" style="text-decoration:underline">@butwho</a>，我們確認品項、金額與付款方式後，訂單才算成立。</li>
@@ -197,10 +202,9 @@ const MENU = [
   { g: "可麗露　單顆", items: [
     ["c1","經典香草",70],["c2","桂花烏龍",80],["c3","伯爵紅茶",80],["c7","福岡抹茶",85],
     ["c4","半島港口茶",85],["c5","巧克力",90],["c6","提拉米酥",90] ] , unit: "顆" },
-  { g: "巨城限定可麗露　四入一組", items: [ ["c10","檸檬可麗露",360],["c11","肉桂可麗露",360] ], unit: "組" },
   { g: "法國超人　單份", items: [
-    ["f1","原味起司",90],["f2","半島港口茶",90],["f3","榛果巧克力",90],["f4","太妃焦糖",90],["f5","三太子",110] ], unit: "份", sub: "建議當天食用" },
-  { g: "罐裝抹醬　180g", items: [ ["o7","起司奶油抹醬",520],["o6","港口茶奶酥抹醬",520] ], unit: "罐" }
+    ["f1","原味起司",90],["f2","半島港口茶",90],["f3","榛果巧克力",90],["f5","三太子",110] ], unit: "份", sub: "建議當天食用" },
+  { g: "罐裝抹醬　180g", items: [ ["o7","起司奶油抹醬",520],["o6","港口茶奶酥抹醬",520] ], unit: "罐", sub: "買一送一" }
 ];
 const T1 = 5000, T2 = 10000, LEAD = 2;
 const ALL = MENU.flatMap(g => g.items.map(([id,name,price]) => ({ id, name, price, unit: g.unit, g: g.g })));
@@ -233,11 +237,28 @@ $("#items").addEventListener("input", e => {
   qty[i.dataset.k] = Math.max(0, Math.min(999, parseInt(i.value, 10) || 0)); update();
 });
 
+const GIFTS = MENU[0].items.map(([id,name]) => ({ id, name }));
+const gq = Object.fromEntries(GIFTS.map(g => [g.id, 0]));
+const gN = () => GIFTS.reduce((a, g) => a + gq[g.id], 0);
+function renderGift(){
+  const n = gN();
+  $("#giftHint").textContent = n === 6 ? "已選好 6 顆" : `口味任選，還可以選 ${6 - n} 顆`;
+  $("#giftItems").innerHTML = `<div class="grp">` + GIFTS.map(g => `<div class="item"><div><h3>${esc(g.name)}</h3></div>
+    <div class="step"><button data-g="${g.id}" data-v="-1" ${gq[g.id] <= 0 ? "disabled" : ""} aria-label="少一顆 ${esc(g.name)}">−</button>
+    <input value="${gq[g.id]}" readonly tabindex="-1" aria-label="${esc(g.name)} 贈送數量">
+    <button data-g="${g.id}" data-v="1" ${n >= 6 ? "disabled" : ""} aria-label="多一顆 ${esc(g.name)}">＋</button></div></div>`).join("") + `</div>`;
+}
+$("#giftItems").addEventListener("click", e => {
+  const b = e.target.closest("button[data-g]"); if (!b) return;
+  const k = b.dataset.g, v = Number(b.dataset.v);
+  if (v > 0 && gN() >= 6) return; gq[k] = Math.max(0, gq[k] + v); renderGift();
+});
 function totals(){
   const sub = ALL.reduce((a, i) => a + i.price * qty[i.id], 0);
   const gift = sub >= T1;
-  const off = sub >= T2 ? Math.round(sub * 0.1) : 0;
-  return { sub, gift, off, total: sub - off };
+  const rate = sub >= T2 ? 0.1 : way === "pickup" ? 0.05 : 0;
+  const off = Math.round(sub * rate);
+  return { sub, gift, rate, off, total: sub - off };
 }
 function minDate(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + LEAD); return d; }
 function setDateBounds(){
@@ -253,11 +274,12 @@ function update(){
   if (t.sub < T1 && way === "delivery") setWay("pickup");
   $("#calc").innerHTML = `<div><span>商品金額</span><span>${money(t.sub)}</span></div>` +
     (t.gift ? `<div class="gift"><span>滿 $5,000 贈　六入可麗露一盒</span><span>$0</span></div>` : "") +
-    (t.off ? `<div class="gift"><span>滿 $10,000　全單九折</span><span>−${money(t.off)}</span></div>` : "") +
+    (t.off ? `<div class="gift"><span>${t.rate === 0.1 ? "滿 $10,000　全單九折" : "巨城自取　全單 95 折"}</span><span>−${money(t.off)}</span></div>` : "") +
     `<div><span>應付金額</span><span>${money(t.total)}</span></div>`;
-  $("#nudge").textContent = !n ? "" : t.sub < T1 ? `再 ${money(T1 - t.sub)} 就送六入可麗露一盒，也可以選平日外送。` :
-    t.sub < T2 ? `再 ${money(T2 - t.sub)} 就能再加碼全單九折。` : "已達最高優惠：送六入可麗露一盒＋全單九折。";
-  $("#sumTxt").textContent = n ? `共 ${n} 件${t.gift ? "・送六入可麗露" : ""}${t.off ? "・九折" : ""}` : "還沒選品項";
+  $("#nudge").textContent = !n ? "" : t.sub < T1 ? `再 ${money(T1 - t.sub)} 就送六入可麗露一盒（口味任選），也可以選平日外送。` :
+    t.sub < T2 ? `再 ${money(T2 - t.sub)} 就能加碼全單九折。` : "已達最高優惠：送六入可麗露一盒＋全單九折。";
+  $("#giftBox").classList.toggle("hide", !t.gift); renderGift();
+  $("#sumTxt").textContent = n ? `共 ${n} 件${t.gift ? "・送六入可麗露" : ""}${t.off ? (t.rate === 0.1 ? "・九折" : "・95 折") : ""}` : "還沒選品項";
   $("#sumAmt").textContent = money(t.total);
   $("#submit").disabled = !n;
 }
@@ -265,23 +287,24 @@ function setWay(w){
   way = w;
   document.querySelectorAll(".way").forEach(b => b.classList.toggle("on", b.dataset.w === w));
   $("#addrBox").classList.toggle("hide", w !== "delivery");
-  setSlots();
+  setSlots(); if (typeof update === "function" && window._ready) update();
   if (w === "delivery"){ const v = $("#date").value && new Date($("#date").value + "T00:00:00"); if (v && [0,6].includes(v.getDay())) $("#date").value = ymd(nextOk(v)); }
 }
 document.querySelectorAll(".way").forEach(b => b.onclick = () => { if (!b.disabled) setWay(b.dataset.w); });
-setDateBounds(); setSlots(); update();
+setDateBounds(); setSlots(); update(); window._ready = true;
 
 function message(){
   const t = totals(), v = id => $(id).value.trim();
-  const lines = ALL.filter(i => qty[i.id] > 0).map(i => `・${i.g.split("　")[0]} ${i.name} × ${qty[i.id]} ${i.unit}　${money(i.price * qty[i.id])}`);
+  const lines = ALL.filter(i => qty[i.id] > 0).map(i => `・${i.g.split("　")[0]} ${i.name} × ${qty[i.id]} ${i.unit}　${money(i.price * qty[i.id])}` + (i.unit === "罐" ? `（買一送一，共 ${qty[i.id] * 2} 罐）` : ""));
+  const giftTxt = GIFTS.filter(g => gq[g.id]).map(g => `${g.name}×${gq[g.id]}`).join("、");
   return [
     "【伯虎 新竹團購】",
     ...lines,
-    t.gift ? "・贈 六入可麗露一盒（滿 $5,000）" : null,
-    `商品金額 ${money(t.sub)}` + (t.off ? `，九折 −${money(t.off)}` : ""),
+    t.gift ? `・贈 六入可麗露一盒（滿 $5,000）：${giftTxt}` : null,
+    `商品金額 ${money(t.sub)}` + (t.off ? `，${t.rate === 0.1 ? "九折" : "自取 95 折"} −${money(t.off)}` : ""),
     `應付金額 ${money(t.total)}`,
     "",
-    `方式：${way === "delivery" ? "平日外送" : "巨城 4F 取貨"}`,
+    `方式：${way === "delivery" ? "平日外送" : "巨城 4F 自取"}`,
     `日期：${dLabel(v("#date"))}　${v("#slot")}`,
     way === "delivery" ? `地址：${v("#addr")}` : null,
     v("#org") ? `單位：${v("#org")}` : null,
@@ -295,7 +318,8 @@ $("#submit").onclick = () => {
   const v = id => $(id).value.trim(), phone = v("#phone").replace(/[^\d]/g, "");
   const d = v("#date"), dt = d && new Date(d + "T00:00:00");
   let m = "";
-  if (!d || d < $("#date").min) m = `日期最快是 ${dLabel($("#date").min)}，請至少提前 ${LEAD} 天預訂`;
+  if (totals().gift && gN() !== 6) m = `贈送的六入可麗露還差 ${6 - gN()} 顆，請在「贈送的六入可麗露」選好口味`;
+  else if (!d || d < $("#date").min) m = `日期最快是 ${dLabel($("#date").min)}，請至少提前 ${LEAD} 天預訂`;
   else if (way === "delivery" && [0,6].includes(dt.getDay())) m = "外送只在平日（週一至週五），假日請改選巨城取貨";
   else if (!v("#slot")) m = "請選時段";
   else if (way === "delivery" && v("#addr").length < 6) m = "請填完整的外送地址";
