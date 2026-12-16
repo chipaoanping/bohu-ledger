@@ -192,7 +192,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
       <li>辦公室下午茶平日限定免費外送：週一至週五、新竹巨城車程 20 分鐘內，訂單需滿 $5,000，不另收運費；地址是否在範圍內，我們會在 LINE 跟你確認。</li>
       <li>請至少提前 3 天完成下單，我們才來得及備料現烤。</li>
       <li>送出後會整理成一則訊息，請傳到伯虎官方 LINE <a href="https://lin.ee/tHLjPKs" style="text-decoration:underline">@butwho</a>，我們確認品項、金額與付款方式後，訂單才算成立。</li>
-      <li>可麗露當天享用最好，取貨後 20 分鐘內冷凍可存放 5～7 日，食用前室溫回溫 10～15 分鐘；法國超人建議當天食用；抹醬需冷藏保存，約可保存 10～14 天。</li>
+      <li>可麗露當天享用最好，取貨後 20 分鐘內冷凍可存放 5～7 日，食用前室溫回溫 10～15 分鐘；法國超人原味起司、半島港口茶、榛果巧克力常溫可放兩天，三太子當天未食用建議冷凍；抹醬需冷藏保存，約可保存 10～14 天。</li>
     </ul>
     <p class="err" id="err"></p>
   </div>
@@ -219,7 +219,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 const LINE = "https://lin.ee/tHLjPKs";
 const MENU = [
   { g: "法國超人　單份", items: [
-    ["f1","原味起司",90],["f2","半島港口茶",90],["f3","榛果巧克力",90],["f5","三太子",110] ], unit: "份", sub: "建議當天食用" },
+    ["f1","原味起司",90,"常溫可放兩天"],["f2","半島港口茶",90,"常溫可放兩天"],["f3","榛果巧克力",90,"常溫可放兩天"],["f5","三太子",110,"當天未食用建議冷凍"] ], unit: "份" },
   { g: "罐裝抹醬　180g", items: [ ["o7","起司奶油抹醬",520],["o6","港口茶奶酥抹醬",520] ], unit: "罐" }
 ];
 const T1 = 5000, T2 = 10000, LEAD = 3;
@@ -256,8 +256,8 @@ $("#boxes").addEventListener("click", e => {
 });
 $("#addBox").onclick = () => { boxes.push({ name: "", f: ["","","",""] }); renderBoxes(); update(); };
 function renderItems(){
-  $("#items").innerHTML = MENU.map(g => `<div class="grp"><div class="gt">${esc(g.g)}</div>` + g.items.map(([id,name,price]) =>
-    `<div class="item"><div><h3>${esc(name)}${g.sub?`<small>${esc(g.sub)}</small>`:""}</h3><div class="meta">${g.unit==="罐"?`<span class="tag">買一送一</span>`:""}${money(price)} / ${g.unit}${g.unit==="罐"?"，買 1 罐拿 2 罐":""}</div></div>
+  $("#items").innerHTML = MENU.map(g => `<div class="grp"><div class="gt">${esc(g.g)}</div>` + g.items.map(([id,name,price,keep]) =>
+    `<div class="item"><div><h3>${esc(name)}${(keep||g.sub)?`<small>${esc(keep||g.sub)}</small>`:""}</h3><div class="meta">${g.unit==="罐"?`<span class="tag">買一送一</span>`:""}${money(price)} / ${g.unit}${g.unit==="罐"?"，買 1 罐拿 2 罐":""}</div></div>
       <div class="step"><button data-k="${id}" data-v="-1" aria-label="減少 ${esc(name)}">−</button>
       <input data-k="${id}" type="number" inputmode="numeric" min="0" max="999" value="${qty[id]}" aria-label="${esc(name)} 數量">
       <button data-k="${id}" data-v="1" aria-label="增加 ${esc(name)}">＋</button></div></div>`).join("") + `</div>`).join("");
