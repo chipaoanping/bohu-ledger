@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f1ece3">
 <title>新竹限定團購｜伯虎在二樓 BUT WHO</title>
-<meta name="description" content="伯虎在二樓 新竹巨城團購｜巨城自取 95 折，滿 $5,000 送六入可麗露一盒、滿 $10,000 全單九折，抹醬買一送一，辦公室下午茶平日免費外送（巨城車程 20 分鐘內，提前 3 天下單）">
+<meta name="description" content="伯虎在二樓 新竹巨城團購｜滿 $5,000 送六入可麗露一盒、滿 $10,000 全單九折，巨城自取滿額再享 95 折，抹醬買一送一，辦公室下午茶平日免費外送（巨城車程 20 分鐘內，提前 3 天下單）">
 <meta property="og:title" content="新竹限定團購｜伯虎在二樓 BUT WHO">
-<meta property="og:description" content="巨城自取 95 折，滿 $5,000 送六入可麗露一盒，滿 $10,000 全單九折，抹醬買一送一。">
+<meta property="og:description" content="滿 $5,000 送六入可麗露一盒，滿 $10,000 全單九折，巨城自取滿額再享 95 折，抹醬買一送一。">
 <meta property="og:image" content="https://chipaoanping.github.io/bohu-ledger/preorder/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,7 +142,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <div class="tier"><div class="cap">Over $10,000</div><b>滿 10,000</b><span>再加碼全單九折</span></div>
   </div>
   <div class="rules">
-    <div><b>自取 95 折</b>新竹巨城 4F 櫃上</div>
+    <div><b>自取再 95 折</b>滿額訂單，巨城 4F 取貨</div>
     <div><b>平日免費外送</b>車程 20 分鐘內</div>
     <div><b>提前 3 天</b>完成下單</div>
   </div>
@@ -158,7 +158,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 
     <div class="shead"><h2>取貨方式<span class="cap">Pick-up / Delivery</span></h2></div>
     <div class="ways">
-      <button class="way on" data-w="pickup"><b>巨城自取・95 折</b><span>每天 11:00–21:00，到 4F 櫃位</span></button>
+      <button class="way on" data-w="pickup"><b>巨城自取・再 95 折</b><span>滿 $5,000 再享；每天 11:00–21:00 到 4F 櫃位</span></button>
       <button class="way" data-w="delivery" id="wayDel"><b>平日免費外送</b><span>週一至週五，訂單滿 $5,000</span></button>
     </div>
 
@@ -186,7 +186,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     </div>
 
     <ul class="note">
-      <li>巨城自取享全單 95 折；滿 $10,000 全單九折（自取與外送都適用，折扣取較優惠的一種，不重複計算）。</li>
+      <li>滿 $10,000 全單九折（自取與外送都適用）；巨城自取且滿 $5,000，全單再享 95 折，可與九折合併使用。</li>
       <li>滿額以折扣前的商品金額計算；打折後，六入可麗露一盒照送，口味任選。</li>
       <li>可麗露四入一盒，每盒七款口味任選搭配，價格依選的口味加總；罐裝抹醬買一送一，買 1 罐拿 2 罐。</li>
       <li>辦公室下午茶平日限定免費外送：週一至週五、新竹巨城車程 20 分鐘內，訂單需滿 $5,000，不另收運費；地址是否在範圍內，我們會在 LINE 跟你確認。</li>
@@ -292,9 +292,10 @@ $("#giftItems").addEventListener("click", e => {
 function totals(){
   const sub = ALL.reduce((a, i) => a + i.price * qty[i.id], 0) + boxes.filter(boxOk).reduce((a, b) => a + boxPrice(b), 0);
   const gift = sub >= T1;
-  const rate = sub >= T2 ? 0.1 : way === "pickup" ? 0.05 : 0;
-  const off = Math.round(sub * rate);
-  return { sub, gift, rate, off, total: sub - off };
+  const o9 = sub >= T2 ? Math.round(sub * 0.1) : 0;
+  const o95 = way === "pickup" && sub >= T1 ? Math.round((sub - o9) * 0.05) : 0;
+  const off = o9 + o95;
+  return { sub, gift, o9, o95, off, total: sub - off };
 }
 function minDate(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + LEAD); return d; }
 function setDateBounds(){
@@ -310,12 +311,13 @@ function update(){
   if (t.sub < T1 && way === "delivery") setWay("pickup");
   $("#calc").innerHTML = `<div><span>商品金額</span><span>${money(t.sub)}</span></div>` +
     (t.gift ? `<div class="gift"><span>滿 $5,000 贈　六入可麗露一盒</span><span>$0</span></div>` : "") +
-    (t.off ? `<div class="gift"><span>${t.rate === 0.1 ? "滿 $10,000　全單九折" : "巨城自取　全單 95 折"}</span><span>−${money(t.off)}</span></div>` : "") +
+    (t.o9 ? `<div class="gift"><span>滿 $10,000　全單九折</span><span>−${money(t.o9)}</span></div>` : "") +
+    (t.o95 ? `<div class="gift"><span>巨城自取　再享 95 折</span><span>−${money(t.o95)}</span></div>` : "") +
     `<div><span>應付金額</span><span>${money(t.total)}</span></div>`;
-  $("#nudge").textContent = !n ? "" : t.sub < T1 ? `再 ${money(T1 - t.sub)} 就送六入可麗露一盒（口味任選），也可以選平日免費外送。` :
-    t.sub < T2 ? `再 ${money(T2 - t.sub)} 就能加碼全單九折。` : "已達最高優惠：送六入可麗露一盒＋全單九折。";
+  $("#nudge").textContent = !n ? "" : t.sub < T1 ? `再 ${money(T1 - t.sub)} 就送六入可麗露一盒（口味任選）${way === "pickup" ? "，自取還能再打 95 折" : "，也可以選平日免費外送"}。` :
+    t.sub < T2 ? `再 ${money(T2 - t.sub)} 就能加碼全單九折${way === "pickup" ? "，自取還能再打 95 折" : ""}。` : `已達最高優惠：送六入可麗露一盒＋全單九折${way === "pickup" ? "＋自取再 95 折" : ""}。`;
   $("#giftBox").classList.toggle("hide", !t.gift); renderGift();
-  $("#sumTxt").textContent = n ? `${nb ? `可麗露 ${nb} 盒` : ""}${n - nb ? `${nb ? "・" : ""}其他 ${n - nb} 件` : ""}${t.gift ? "・送六入可麗露" : ""}${t.off ? (t.rate === 0.1 ? "・九折" : "・95 折") : ""}` : "還沒選品項";
+  $("#sumTxt").textContent = n ? `${nb ? `可麗露 ${nb} 盒` : ""}${n - nb ? `${nb ? "・" : ""}其他 ${n - nb} 件` : ""}${t.gift ? "・送六入可麗露" : ""}${t.o9 ? "・九折" : ""}${t.o95 ? "・自取 95 折" : ""}` : "還沒選品項";
   $("#sumAmt").textContent = money(t.total);
   $("#submit").disabled = !n;
 }
@@ -339,7 +341,7 @@ function message(){
     ...bl,
     ...lines,
     t.gift ? `・贈 六入可麗露一盒（滿 $5,000）：${giftTxt}` : null,
-    `商品金額 ${money(t.sub)}` + (t.off ? `，${t.rate === 0.1 ? "九折" : "自取 95 折"} −${money(t.off)}` : ""),
+    `商品金額 ${money(t.sub)}` + (t.o9 ? `，九折 −${money(t.o9)}` : "") + (t.o95 ? `，自取再 95 折 −${money(t.o95)}` : ""),
     `應付金額 ${money(t.total)}`,
     "",
     `方式：${way === "delivery" ? "平日免費外送" : "巨城 4F 自取"}`,
