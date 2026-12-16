@@ -64,6 +64,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 .item h3{font-weight:500;font-size:16px;letter-spacing:.06em;line-height:1.4}
 .item h3 small{font-size:12px;color:var(--soft);font-weight:300;margin-left:6px;letter-spacing:0}
 .item .meta{font-size:13px;color:var(--soft)}
+.tag{display:inline-block;font-size:11.5px;letter-spacing:.08em;border:1px solid var(--ink);color:var(--ink);padding:0 6px;margin-right:6px;line-height:1.6;vertical-align:1px}
 .step{display:flex;align-items:center;border:1px solid var(--ink)}
 .step button{width:36px;height:36px;font-size:18px;line-height:1}
 .step button:disabled{opacity:.25;cursor:default}
@@ -169,7 +170,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <ul class="note">
       <li>巨城自取享全單 95 折；滿 $10,000 全單九折（自取與外送都適用，折扣取較優惠的一種，不重複計算）。</li>
       <li>滿額以折扣前的商品金額計算；打折後，六入可麗露一盒照送，口味任選。</li>
-      <li>罐裝抹醬買一送一，買 1 罐拿 2 罐。</li>
+      <li>可麗露為同口味四入一盒；罐裝抹醬買一送一，買 1 罐拿 2 罐。</li>
       <li>辦公室下午茶平日限定免費外送：週一至週五、新竹巨城車程 20 分鐘內，訂單需滿 $5,000，不另收運費；地址是否在範圍內，我們會在 LINE 跟你確認。</li>
       <li>請至少提前 3 天完成下單，我們才來得及備料現烤。</li>
       <li>送出後會整理成一則訊息，請傳到伯虎官方 LINE <a href="https://lin.ee/tHLjPKs" style="text-decoration:underline">@butwho</a>，我們確認品項、金額與付款方式後，訂單才算成立。</li>
@@ -199,12 +200,12 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 <script>
 const LINE = "https://lin.ee/tHLjPKs";
 const MENU = [
-  { g: "可麗露　單顆", items: [
-    ["c1","經典香草",70],["c2","桂花烏龍",80],["c3","伯爵紅茶",80],["c7","福岡抹茶",85],
-    ["c4","半島港口茶",85],["c5","巧克力",90],["c6","提拉米酥",90] ] , unit: "顆" },
+  { g: "可麗露　四入盒裝", items: [
+    ["c1","經典香草",280],["c2","桂花烏龍",320],["c3","伯爵紅茶",320],["c7","福岡抹茶",340],
+    ["c4","半島港口茶",340],["c5","巧克力",360],["c6","提拉米酥",360] ] , unit: "盒", sub: "同口味四入" },
   { g: "法國超人　單份", items: [
     ["f1","原味起司",90],["f2","半島港口茶",90],["f3","榛果巧克力",90],["f5","三太子",110] ], unit: "份", sub: "建議當天食用" },
-  { g: "罐裝抹醬　180g", items: [ ["o7","起司奶油抹醬",520],["o6","港口茶奶酥抹醬",520] ], unit: "罐", sub: "買一送一" }
+  { g: "罐裝抹醬　180g", items: [ ["o7","起司奶油抹醬",520],["o6","港口茶奶酥抹醬",520] ], unit: "罐" }
 ];
 const T1 = 5000, T2 = 10000, LEAD = 3;
 const ALL = MENU.flatMap(g => g.items.map(([id,name,price]) => ({ id, name, price, unit: g.unit, g: g.g })));
@@ -221,7 +222,7 @@ const SLOTS = { pickup: ["11:00–13:00","13:00–15:00","15:00–17:00","17:00�
 
 function renderItems(){
   $("#items").innerHTML = MENU.map(g => `<div class="grp"><div class="gt">${esc(g.g)}</div>` + g.items.map(([id,name,price]) =>
-    `<div class="item"><div><h3>${esc(name)}${g.sub?`<small>${esc(g.sub)}</small>`:""}</h3><div class="meta">${money(price)} / ${g.unit}</div></div>
+    `<div class="item"><div><h3>${esc(name)}${g.sub?`<small>${esc(g.sub)}</small>`:""}</h3><div class="meta">${g.unit==="罐"?`<span class="tag">買一送一</span>`:""}${money(price)} / ${g.unit}${g.unit==="罐"?"，買 1 罐拿 2 罐":""}</div></div>
       <div class="step"><button data-k="${id}" data-v="-1" aria-label="減少 ${esc(name)}">−</button>
       <input data-k="${id}" type="number" inputmode="numeric" min="0" max="999" value="${qty[id]}" aria-label="${esc(name)} 數量">
       <button data-k="${id}" data-v="1" aria-label="增加 ${esc(name)}">＋</button></div></div>`).join("") + `</div>`).join("");
@@ -295,7 +296,7 @@ setDateBounds(); setSlots(); update(); window._ready = true;
 
 function message(){
   const t = totals(), v = id => $(id).value.trim();
-  const lines = ALL.filter(i => qty[i.id] > 0).map(i => `・${i.g.split("　")[0]} ${i.name} × ${qty[i.id]} ${i.unit}　${money(i.price * qty[i.id])}` + (i.unit === "罐" ? `（買一送一，共 ${qty[i.id] * 2} 罐）` : ""));
+  const lines = ALL.filter(i => qty[i.id] > 0).map(i => `・${i.g.split("　")[0]} ${i.name}${i.unit === "盒" ? "四入" : ""} × ${qty[i.id]} ${i.unit}　${money(i.price * qty[i.id])}` + (i.unit === "罐" ? `（買一送一，共 ${qty[i.id] * 2} 罐）` : ""));
   const giftTxt = GIFTS.filter(g => gq[g.id]).map(g => `${g.name}×${gq[g.id]}`).join("、");
   return [
     "【伯虎 新竹團購】",
