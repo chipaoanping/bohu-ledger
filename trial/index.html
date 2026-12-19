@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1ece3">
+<title>企業下午茶試吃盒｜伯虎在二樓 BUT WHO</title>
+<meta name="description" content="伯虎在二樓 新竹巨城｜企業福委、行政限定，免費下午茶試吃盒限量 25 份，送到辦公室。">
+<meta property="og:title" content="企業下午茶試吃盒・限量 25 份｜伯虎在二樓">
+<meta property="og:description" content="新竹企業福委、行政限定。填資料索取，我們把試吃盒送到辦公室。">
+<meta property="og:image" content="https://chipaoanping.github.io/bohu-ledger/trial/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1ece3; --sheet:#f7f3ec; --ink:#2f2a25; --soft:#6f665c; --line:#cfc5b6; --rule:#2f2a25; --sea:#5d6f73;
+  --zh:"Noto Serif TC","Songti TC",serif; --it:"Cormorant Garamond","Noto Serif TC",serif; --cap:"Jost","Helvetica Neue",Arial,sans-serif;
+  --pad:clamp(18px,4.4vw,34px); color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{font-family:var(--zh);font-weight:300;color:var(--ink);line-height:1.8;-webkit-font-smoothing:antialiased;
+  padding:0 max(0px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.hide{display:none!important}
+.cap{font-family:var(--cap);font-weight:400;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.it{font-family:var(--it);font-style:italic;font-weight:400;color:var(--soft)}
+.dot{display:inline-block;width:7px;height:7px;border:1px solid currentColor;border-radius:50%;vertical-align:1px}
+
+.frame{max-width:720px;margin:24px auto 130px;background:var(--sheet);border:1px solid var(--rule)}
+@media (max-width:760px){.frame{margin:0 0 130px;border-left:0;border-right:0;border-top:0}}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--rule);margin:0 var(--pad)}
+.top .l{color:var(--soft)} .top .r{justify-self:end;color:var(--soft)}
+.top img{width:118px;height:auto}
+
+.hero{padding:34px var(--pad) 30px;border-bottom:1px solid var(--rule);text-align:center}
+.hero .cap{color:var(--soft)}
+.hero h1{font-weight:500;font-size:clamp(30px,8vw,44px);letter-spacing:.16em;line-height:1.3;margin:10px 0 6px}
+.hero .it{font-size:18px}
+.hero p{max-width:30em;margin:18px auto 0;font-size:15px;color:var(--soft);text-align:left}
+
+.tiers{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.tier{padding:18px 14px;text-align:center;line-height:1.6}
+.tier+.tier{border-left:1px solid var(--rule)}
+.tier .cap{color:var(--soft)}
+.tier b{display:block;font-family:var(--cap);font-weight:300;font-size:26px;letter-spacing:.04em;line-height:1.5;margin-top:4px}
+.tier span{font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
+.rules div{padding:14px 10px;text-align:center;font-size:13px;line-height:1.6}
+.rules div+div{border-left:1px solid var(--line)}
+.rules b{display:block;font-weight:500;font-size:15px;letter-spacing:.08em}
+
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:26px var(--pad) 12px}
+.shead h2{font-weight:500;font-size:19px;letter-spacing:.12em}
+.shead h2 .cap{margin-left:10px;color:var(--soft);font-size:10.5px}
+.shead .it{font-size:15px}
+
+.grp{border-top:1px solid var(--rule)}
+.gt{padding:12px var(--pad) 6px;font-size:13px;color:var(--soft);letter-spacing:.12em;background:#f2ede4;border-bottom:1px solid var(--line)}
+.item{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:12px var(--pad);border-bottom:1px solid var(--line)}
+.item h3{font-weight:500;font-size:16px;letter-spacing:.06em;line-height:1.4}
+.item h3 small{font-size:12px;color:var(--soft);font-weight:300;margin-left:6px;letter-spacing:0}
+.item .meta{font-size:13px;color:var(--soft)}
+.tag{display:inline-block;font-size:11.5px;letter-spacing:.08em;border:1px solid var(--ink);color:var(--ink);padding:0 6px;margin-right:6px;line-height:1.6;vertical-align:1px}
+.step{display:flex;align-items:center;border:1px solid var(--ink)}
+.step button{width:36px;height:36px;font-size:18px;line-height:1}
+.step button:disabled{opacity:.25;cursor:default}
+.step input{width:44px;text-align:center;font-family:var(--cap);font-size:15px;border:0;background:transparent;-moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 var(--pad)}
+.way{border:1px solid var(--line);background:#fbf9f5;padding:12px;text-align:left;line-height:1.5}
+.way b{display:block;font-weight:500;font-size:15.5px;letter-spacing:.08em}
+.way span{font-size:12.5px;color:var(--soft)}
+.way.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.way.on span{color:#d9d1c5}
+.way:disabled{opacity:.4;cursor:default}
+
+.form{padding:16px var(--pad) 8px;display:grid;gap:16px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--soft);letter-spacing:.08em}
+.form input,.form select,.form textarea{border:0;border-bottom:1px solid var(--ink);background:transparent;padding:6px 2px;border-radius:0;outline:none;width:100%}
+.form textarea{border:1px solid var(--line);padding:8px;min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:460px){.two{grid-template-columns:1fr}}
+.note{padding:16px var(--pad) 26px;font-size:13.5px;color:var(--soft);line-height:1.9}
+.note li{margin-left:1.2em}
+
+.boxes{border-top:1px solid var(--rule)}
+.box{padding:14px var(--pad) 16px;border-bottom:1px solid var(--line)}
+.box-h{display:flex;align-items:center;gap:10px}
+.box-h b{font-weight:500;font-size:15.5px;letter-spacing:.08em;white-space:nowrap}
+.box-h input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:4px 2px;outline:none;border-radius:0}
+.box-h .x{font-size:13px;color:var(--soft);border-bottom:1px solid var(--line);white-space:nowrap}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:10px}
+.slots select{border:1px solid var(--line);background:#fbf9f5;padding:7px 8px;border-radius:0;width:100%}
+.slots select.empty{color:var(--soft)}
+.box-f{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--soft)}
+.box-f b{font-family:var(--cap);font-weight:300;font-size:16px;color:var(--ink)}
+.box-f button{border-bottom:1px solid var(--soft)}
+.addbox{display:block;width:calc(100% - 2*var(--pad));margin:14px var(--pad) 4px;border:1px dashed var(--ink);padding:12px;letter-spacing:.14em;font-size:15px}
+.calc{margin:4px var(--pad) 0;border:1px solid var(--rule);font-size:14.5px}
+.calc div{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line)}
+.calc div:last-child{border-bottom:0;font-weight:500}
+.calc .gift{color:var(--sea)}
+.nudge{padding:10px var(--pad) 0;font-size:13.5px;color:var(--sea)}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--sheet);z-index:5;padding:12px max(18px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar .sum{font-size:12.5px;line-height:1.5;color:#d9d1c5}
+.bar .sum b{display:block;color:var(--sheet);font-family:var(--cap);font-weight:300;font-size:22px;letter-spacing:.04em}
+.bar button{background:var(--sheet);color:var(--ink);padding:11px 20px;letter-spacing:.14em;font-size:15px;font-weight:500;white-space:nowrap}
+.bar button:disabled{opacity:.4;cursor:default}
+.err{color:#a23b2a;font-size:13.5px;padding:0 var(--pad)}
+
+.done{padding:40px var(--pad) 50px;text-align:center}
+.done pre{white-space:pre-wrap;text-align:left;font-family:var(--zh);font-size:14.5px;line-height:1.8;border:1px solid var(--line);background:#fbf9f5;padding:14px 16px;margin:22px 0 0}
+.done p{color:var(--soft);font-size:14px;margin-top:18px}
+.done .go{display:inline-block;margin-top:20px;background:var(--ink);color:var(--sheet);padding:12px 24px;letter-spacing:.14em;font-weight:500}
+.done .again{display:block;margin:14px auto 0;border-bottom:1px solid var(--soft);color:var(--soft);font-size:14px}
+</style>
+<style>
+.box-in{margin:0 var(--pad);border:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr}
+.box-in div{padding:14px 12px;text-align:center;line-height:1.6}
+.box-in div+div{border-left:1px solid var(--line)}
+.box-in b{display:block;font-weight:500;font-size:16px;letter-spacing:.08em}
+.box-in span{font-size:13px;color:var(--soft)}
+.closed{margin:24px var(--pad);border:1px solid var(--ink);padding:18px;text-align:center}
+.bar button{min-width:150px}
+</style>
+</head>
+<body>
+<main class="frame">
+  <header class="top">
+    <span class="l cap"><span class="dot"></span> Hsinchu</span>
+    <a href="../links/"><img src="../links/logo.png" alt="伯虎在二樓 Hengchun BUT WHO"></a>
+    <a class="r cap" href="https://lin.ee/tHLjPKs">LINE <span class="dot"></span></a>
+  </header>
+
+  <section class="hero">
+    <div class="cap">For Office Teams</div>
+    <h1>企業下午茶試吃盒</h1>
+    <div class="it">limited to 25 boxes</div>
+    <p>給公司裡負責下午茶、尾牙與福利的你。我們從恆春來到新竹巨城四樓，想先請你和同事嚐一口，覺得喜歡，下次辦公室的下午茶就交給我們。</p>
+  </section>
+
+  <div class="tiers">
+    <div class="tier"><div class="cap">Free</div><b>免費</b><span>每間公司一份</span></div>
+    <div class="tier"><div class="cap">Limited</div><b>限量 25 份</b><span>送完為止</span></div>
+  </div>
+
+  <div class="shead"><h2>試吃盒內容<span class="cap">In the box</span></h2></div>
+  <div class="box-in">
+    <div><b>可麗露四入</b><span>四種口味各一顆</span></div>
+    <div><b>法國超人一份</b><span>招牌起司奶油</span></div>
+  </div>
+  <div class="rules" style="margin-top:14px;border-top:1px solid var(--rule)">
+    <div><b>平日送達</b>週一至週五</div>
+    <div><b>車程 20 分</b>新竹巨城周邊</div>
+    <div><b>企業限定</b>福委・行政・HR</div>
+  </div>
+
+  <div id="closedBox" class="closed hide"><b style="font-weight:500;letter-spacing:.1em">25 份已經送完了，謝謝大家</b><p style="font-size:14px;color:var(--soft);margin-top:6px">想訂辦公室下午茶，歡迎傳訊息到伯虎官方 LINE @butwho，打「下午茶團購」。</p></div>
+
+  <div id="formArea">
+    <div class="shead"><h2>填寫資料<span class="cap">Apply</span></h2><div class="it">約好時間送到公司</div></div>
+    <div class="form">
+      <label>公司名稱<input id="co" autocomplete="organization" maxlength="40"></label>
+      <div class="two">
+        <label>部門／職稱<input id="role" maxlength="30" placeholder="例如：福委會、行政、人資"></label>
+        <label>聯絡人<input id="name" autocomplete="name" maxlength="20"></label>
+      </div>
+      <div class="two">
+        <label>手機<input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xx-xxx-xxx"></label>
+        <label>Email（選填）<input id="mail" type="email" autocomplete="email" maxlength="60"></label>
+      </div>
+      <label>公司地址<input id="addr" autocomplete="street-address" maxlength="80" placeholder="新竹市…（巨城車程 20 分鐘內）"></label>
+      <div class="two">
+        <label>公司人數<select id="size"><option value="">請選擇</option><option>20 人以下</option><option>20–50 人</option><option>50–100 人</option><option>100–300 人</option><option>300 人以上</option></select></label>
+        <label>平常多久訂一次下午茶<select id="freq"><option value="">請選擇</option><option>每週</option><option>每月</option><option>節日、活動時</option><option>很少，想開始</option></select></label>
+      </div>
+      <label>方便收件的時段<select id="slot"><option value="">請選擇</option><option>平日上午</option><option>平日中午</option><option>平日下午</option><option>都可以</option></select></label>
+      <label>想跟我們說的話（選填）<textarea id="note" maxlength="300" placeholder="例如：近期有尾牙、聖誕活動，想了解團購"></textarea></label>
+    </div>
+    <ul class="note">
+      <li>限新竹巨城車程 20 分鐘內的公司、行號，每間公司限索取一份。</li>
+      <li>送出後會整理成一則訊息，請傳到伯虎官方 LINE <a href="https://lin.ee/tHLjPKs" style="text-decoration:underline">@butwho</a>。我們依收到順序確認，名額送完會在這頁公告。</li>
+      <li>可麗露收到後請盡快享用，或於 20 分鐘內冷凍，可存放 5～7 日，食用前室溫回溫 10～15 分鐘；法國超人常溫可放兩天。</li>
+    </ul>
+    <p class="err" id="err"></p>
+  </div>
+
+  <section class="done hide" id="done">
+    <div class="cap">Almost done</div>
+    <h2 style="font-weight:500;letter-spacing:.14em;margin-top:6px">最後一步，傳到 LINE</h2>
+    <p>資料已經整理好，按下面的按鈕會自動複製，再貼到伯虎官方 LINE 傳給我們。</p>
+    <pre id="msg"></pre>
+    <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">複製並開啟 LINE</a>
+    <button class="again" id="copy">只複製訊息</button>
+    <button class="again" id="back">回去修改</button>
+  </section>
+</main>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="sum"><span>企業限定・限量 25 份</span><b>免費試吃</b></div>
+    <button id="submit">索取試吃盒</button>
+  </div>
+</div>
+
+<script>
+/* 25 份送完後，把 CLOSED 改成 true，表單就會關閉並顯示公告 */
+const CLOSED = false;
+const LINE = "https://lin.ee/tHLjPKs";
+const $ = s => document.querySelector(s);
+if (CLOSED){ $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#closedBox").classList.remove("hide"); }
+const v = id => $(id).value.trim();
+function message(){
+  return [
+    "【伯虎 企業試吃盒索取】",
+    `公司：${v("#co")}`,
+    `部門／職稱：${v("#role")}`,
+    `聯絡人：${v("#name")}　${v("#phone")}`,
+    v("#mail") ? `Email：${v("#mail")}` : null,
+    `地址：${v("#addr")}`,
+    `人數：${v("#size")}`,
+    `下午茶頻率：${v("#freq")}`,
+    `收件時段：${v("#slot")}`,
+    v("#note") ? `備註：${v("#note")}` : null
+  ].filter(x => x !== null).join("\n");
+}
+$("#submit").onclick = () => {
+  const err = $("#err"); err.textContent = "";
+  const phone = v("#phone").replace(/[^\d]/g, "");
+  let m = "";
+  if (!v("#co")) m = "請填公司名稱";
+  else if (!v("#role")) m = "請填部門或職稱";
+  else if (!v("#name")) m = "請填聯絡人";
+  else if (!/^0\d{8,9}$/.test(phone)) m = "請填正確的手機號碼，例如 0912345678";
+  else if (v("#mail") && !/^\S+@\S+\.\S+$/.test(v("#mail"))) m = "Email 格式不正確";
+  else if (v("#addr").length < 6) m = "請填完整的公司地址";
+  else if (!v("#size")) m = "請選公司人數";
+  else if (!v("#freq")) m = "請選平常訂下午茶的頻率";
+  else if (!v("#slot")) m = "請選方便收件的時段";
+  if (m){ err.textContent = m; err.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  $("#msg").textContent = message();
+  $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#done").classList.remove("hide");
+  window.scrollTo({ top: 0 });
+};
+async function copy(){ try { await navigator.clipboard.writeText($("#msg").textContent); return true; } catch { return false; } }
+$("#toLine").onclick = async e => { e.preventDefault(); await copy(); setTimeout(() => location.href = LINE, 400); };
+$("#copy").onclick = async () => { $("#copy").textContent = (await copy()) ? "已複製" : "複製失敗，請長按上方文字複製"; };
+$("#back").onclick = () => { $("#done").classList.add("hide"); $("#formArea").classList.remove("hide"); $("#bar").classList.remove("hide"); };
+</script>
+</body>
+</html>
