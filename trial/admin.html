@@ -172,6 +172,7 @@ function draw(){
       <span>收件</span><span>${esc(r.slot)}</span>
       ${r.note ? `<span>備註</span><span>${esc(r.note)}</span>` : ""}
       <span>索取時間</span><span>${when(r.createdAt)}</span>
+      <span>送達日</span><span><input type="date" data-dd="${r.id}" value="${esc(r.deliver||"")}" style="width:auto;padding:3px 6px;font-size:14px"></span>
     </div>
     <div class="act">
       ${r.phone ? `<a class="btn ghost sm" href="sms:${tel(r.phone)}?&body=${encodeURIComponent(smsText(r))}">傳簡訊</a>` : ""}
@@ -180,6 +181,8 @@ function draw(){
   </div>`).join("") : `<div class="empty">還沒有人索取</div>`;
 }
 $("#list").addEventListener("change", async e => {
+  const dd = e.target.closest("input[data-dd]");
+  if (dd){ try { await updateDoc(doc(db, "trial_req", dd.dataset.dd), { deliver: dd.value, ...(dd.value ? { status: "contacted" } : {}) }); toast("已更新送達日"); } catch (er) { toast(why(er)); } return; }
   const s = e.target.closest("select[data-id]"); if (!s) return;
   try { await updateDoc(doc(db, "trial_req", s.dataset.id), { status: s.value }); toast("已更新"); } catch (er) { toast(why(er)); }
 });
