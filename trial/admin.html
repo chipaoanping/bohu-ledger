@@ -63,6 +63,7 @@ input{border:1px solid var(--line);background:#fff;padding:9px 10px;border-radiu
 .order.contacted{border-left-color:#3b6ea8}
 .kv{display:grid;grid-template-columns:5.5em 1fr;gap:2px 8px;font-size:14px;margin-top:6px}
 .kv span:nth-child(odd){color:var(--soft)}
+.act{flex-wrap:wrap;align-items:center}.act a.btn{text-decoration:none}
 .act select{border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--sheet)}
 </style>
 </head>
@@ -133,6 +134,28 @@ function start(){
     e => { $("#list").innerHTML = `<div class="empty">${esc(why(e))}</div>`; }));
 }
 const when = t => t?.seconds ? new Date(t.seconds * 1000).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+const GROUP = "https://chipaoanping.github.io/bohu-ledger/group/?v=2";
+const smsText = r => `${r.name}您好，我是伯虎在二樓新竹據點的負責窗口 May，謝謝您索取企業試吃盒，資料都收到了。想約送達時間：12/21–12/23 下午 14:30–16:00，請問哪天方便呢？可麗露建議當天享用，隔天請冷凍，回溫約 20 分鐘即可。團購連結參考 ${GROUP}　伯虎在新竹巨城 4F（Cold Stone 對面）LINE @butwho`;
+const mailSubj = "伯虎在二樓｜企業試吃盒送達時間確認";
+const mailText = r => `${r.name}您好，我是伯虎在二樓新竹據點的負責窗口 May，謝謝您索取企業試吃盒，您填寫的資料我們都收到了。
+
+想跟您約送達時間，目前可安排 12/21（一）至 12/23（三）下午 14:30–16:00，請問哪一天比較方便呢？
+
+可麗露建議收到當天享用，如果要留到隔天請冷凍保存，回溫約 20 分鐘即可享用。
+
+如果吃了喜歡，辦公室下午茶也歡迎找我們團購。滿 $5,000 送六入可麗露，滿 $10,000 全單九折，平日在巨城 5 公里內免費外送，竹科園區可另外詢問。團購連結提供給您參考：
+${GROUP}
+
+伯虎在二樓 新竹巨城冬季駐點（期間限定至 3/1）
+新竹巨城購物中心 4 樓，Cold Stone 對面
+新竹市東區中央路 229 號
+營業時間 11:00–21:30，週五、週六至 22:00
+電話 0901-109-527
+LINE 官方帳號 @butwho
+
+期待把試吃盒送到您手上。
+伯虎在二樓 新竹據點 May 敬上`;
+const tel = p => String(p||"").replace(/[^\d+]/g, "");
 function draw(){
   $("#cnt").textContent = meta.count; $("#left").textContent = Math.max(0, (meta.cap ?? 25) - meta.count);
   $("#nNew").textContent = rows.filter(r => r.status === "new").length;
@@ -150,7 +173,10 @@ function draw(){
       ${r.note ? `<span>備註</span><span>${esc(r.note)}</span>` : ""}
       <span>索取時間</span><span>${when(r.createdAt)}</span>
     </div>
-    <div class="act"><select data-id="${r.id}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${k===r.status?" selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="act">
+      ${r.phone ? `<a class="btn ghost sm" href="sms:${tel(r.phone)}?&body=${encodeURIComponent(smsText(r))}">傳簡訊</a>` : ""}
+      ${r.mail ? `<a class="btn ghost sm" href="mailto:${esc(r.mail)}?subject=${encodeURIComponent(mailSubj)}&body=${encodeURIComponent(mailText(r))}">寄 Email</a>` : ""}
+      <select data-id="${r.id}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${k===r.status?" selected":""}>${l}</option>`).join("")}</select></div>
   </div>`).join("") : `<div class="empty">還沒有人索取</div>`;
 }
 $("#list").addEventListener("change", async e => {
