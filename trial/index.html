@@ -118,6 +118,10 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 .done{padding:40px var(--pad) 50px;text-align:center}
 .done pre{white-space:pre-wrap;text-align:left;font-family:var(--zh);font-size:14.5px;line-height:1.8;border:1px solid var(--line);background:#fbf9f5;padding:14px 16px;margin:22px 0 0}
 .done p{color:var(--soft);font-size:14px;margin-top:18px}
+.done .grp{margin-top:28px;padding:18px 16px;border:1px solid var(--line,#d8cfc2);text-align:left}
+.done .grp b{display:block;font-weight:500;letter-spacing:.12em;margin:4px 0 6px}
+.done .grp p{font-size:14px;line-height:1.8}
+.done .grp a{display:inline-block;margin-top:10px;text-decoration:underline;letter-spacing:.08em}
 .done .go{display:block;text-align:center;margin:18px 0 16px;font-size:16px;background:var(--ink);color:var(--sheet);padding:12px 24px;letter-spacing:.14em;font-weight:500}
 .done .again{display:block;margin:14px auto 0;border-bottom:1px solid var(--soft);color:var(--soft);font-size:14px}
 </style>
@@ -197,7 +201,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
         <label>平常多久訂一次下午茶<select id="freq"><option value="">請選擇</option><option>每週</option><option>每月</option><option>節日、活動時</option><option>很少，想開始</option></select></label>
       </div>
       <label>方便收件的時段<select id="slot"><option value="">請選擇</option><option>平日上午</option><option>平日中午</option><option>平日下午</option><option>都可以</option></select></label>
-      <label>想跟我們說的話（選填）<textarea id="note" maxlength="300" placeholder="例如：近期有尾牙、聖誕活動，想了解團購"></textarea></label>
+      <label>想跟我們說的話（選填）<textarea id="note" maxlength="300" placeholder="例如：公司在幾樓、收件時要打給誰、有沒有不吃的食材"></textarea></label>
     </div>
     <ul class="note">
       <li>限新竹巨城 5 公里內的公司、行號（竹科園區可另外詢問），每間公司限索取一份。</li>
@@ -215,6 +219,12 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">最後一步：開啟 LINE 按傳送</a>
     <pre id="msg"></pre>
     <button class="again" id="copy">只複製訊息</button>
+    <div class="grp">
+      <div class="cap">Office Tea Time</div>
+      <b>辦公室下午茶團購</b>
+      <p>滿 $5,000 送六入可麗露，滿 $10,000 全單九折，平日巨城 5 公里內免費外送，竹科園區可另外詢問。提前三天下單，可麗露每盒四顆口味自選，還能寫上同事暱稱。</p>
+      <a href="../group/?v=2">看團購品項與價格</a>
+    </div>
   </section>
 </main>
 
