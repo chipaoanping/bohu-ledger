@@ -195,20 +195,19 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
       <li>可麗露四入一盒，每盒七款口味任選搭配，價格依選的口味加總。</li>
       <li>辦公室下午茶平日限定免費外送：週一至週五、新竹巨城 5 公里內（竹科園區可另外詢問），訂單需滿 $5,000，不另收運費；地址是否在範圍內，我們會在 LINE 跟你確認。</li>
       <li>請至少提前 3 天完成下單，我們才來得及備貨。</li>
-      <li>送出後會整理成一則訊息，請傳到伯虎官方 LINE <a href="https://lin.ee/tHLjPKs" style="text-decoration:underline">@butwho</a>，我們確認品項、金額與付款方式後，訂單才算成立。</li>
+      <li>送出後我們就會收到訂單，並在一個工作天內透過 LINE 或電話確認品項、金額與付款方式，確認後訂單才算成立。</li>
       <li>可麗露當天享用最好，取貨後 20 分鐘內冷凍可存放 5～7 日，食用前室溫回溫 10～15 分鐘；法國超人原味起司、半島港口茶、榛果巧克力常溫可放兩天，三太子當天未食用建議冷凍。</li>
     </ul>
     <p class="err" id="err"></p>
   </div>
 
   <section class="done hide" id="done">
-    <div class="cap">Almost done</div>
-    <h2 style="font-weight:500;letter-spacing:.14em;margin-top:6px">最後一步，傳到 LINE</h2>
-    <p>訂單內容已經整理好，按下面的按鈕會自動複製，再貼到伯虎官方 LINE 傳給我們。</p>
+    <div class="cap">Received</div>
+    <h2 style="font-weight:500;letter-spacing:.14em;margin-top:6px">訂單收到了</h2>
+    <p>我們會在一個工作天內用 LINE 或電話跟你確認訂單和付款方式。把下面這則訊息傳到伯虎官方 LINE，確認會更快；需要修改也請直接在 LINE 告訴我們。</p>
     <pre id="msg"></pre>
     <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">複製並開啟 LINE</a>
     <button class="again" id="copy">只複製訊息</button>
-    <button class="again" id="back">回去修改</button>
   </section>
 </main>
 
@@ -334,13 +333,33 @@ function setWay(w){
 document.querySelectorAll(".way").forEach(b => b.onclick = () => { if (!b.disabled) setWay(b.dataset.w); });
 renderBoxes(); setDateBounds(); setSlots(); update(); window._ready = true;
 
-function message(){
+/* 送出時存進 Firestore group_orders（後台 group/admin.html 看得到），規則見 firestore.rules */
+let FS = null;
+async function fs(){
+  if (FS) return FS;
+  const SDK = "https://www.gstatic.com/firebasejs/10.12.2";
+  const { firebaseConfig } = await import("../shop/firebase-config.js");
+  const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+  const F = await import(`${SDK}/firebase-firestore.js`);
+  return FS = { F, db: F.getFirestore(initializeApp(firebaseConfig)) };
+}
+fs().catch(() => {});
+function newCode(){ const d = new Date(), r = (Math.random().toString(36).slice(2) + "0000").slice(0, 4).toUpperCase(); return `G${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}${r}`; }
+async function saveOrder(code, text){
+  const { F, db } = await fs(), t = totals(), v = id => $(id).value.trim();
+  await F.setDoc(F.doc(db, "group_orders", code), {
+    code, way, date: v("#date"), slot: v("#slot"), addr: way === "delivery" ? v("#addr") : "",
+    org: v("#org"), name: v("#name"), phone: v("#phone"), tax: v("#tax"), note: v("#note"),
+    text, sub: t.sub, off: t.off, total: t.total, status: "new", createdAt: F.serverTimestamp()
+  });
+}
+function message(code){
   const t = totals(), v = id => $(id).value.trim();
   const bl = boxes.filter(boxOk).map((b, i) => `・可麗露四入 第 ${i+1} 盒${b.name.trim() ? `（${b.name.trim()}）` : ""}：${b.f.map(id => FN[id]).join("、")}　${money(boxPrice(b))}`);
   const lines = ALL.filter(i => qty[i.id] > 0).map(i => `・${i.g.split("　")[0]} ${i.name}${i.unit === "盒" ? "四入" : ""} × ${qty[i.id]} ${i.unit}　${money(i.price * qty[i.id])}` + (i.unit === "罐" ? `（買一送一，共 ${qty[i.id] * 2} 罐）` : ""));
   const giftTxt = GIFTS.filter(g => gq[g.id]).map(g => `${g.name}×${gq[g.id]}`).join("、");
   return [
-    "【伯虎 新竹團購】",
+    `【伯虎 新竹團購】${code ? "訂單編號 " + code : ""}`,
     ...bl,
     ...lines,
     t.gift ? `・贈 六入可麗露一盒（滿 $5,000）：${giftTxt}` : null,
@@ -356,7 +375,7 @@ function message(){
     v("#note") ? `備註：${v("#note")}` : null
   ].filter(x => x !== null).join("\n");
 }
-$("#submit").onclick = () => {
+$("#submit").onclick = async () => {
   const err = $("#err"); err.textContent = "";
   const v = id => $(id).value.trim(), phone = v("#phone").replace(/[^\d]/g, "");
   const d = v("#date"), dt = d && new Date(d + "T00:00:00");
@@ -372,14 +391,17 @@ $("#submit").onclick = () => {
   else if (!/^0\d{8,9}$/.test(phone)) m = "請填正確的手機號碼，例如 0912345678";
   else if (v("#tax") && !/^\d{8}$/.test(v("#tax"))) m = "統一編號是 8 位數字";
   if (m){ err.textContent = m; err.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  $("#msg").textContent = message();
+  const btn = $("#submit"), label = btn.textContent; btn.disabled = true; btn.textContent = "送出中…";
+  const code = newCode(), text = message(code);
+  try { await saveOrder(code, text); }
+  catch { btn.disabled = false; btn.textContent = label; err.textContent = "送出沒有成功，請再按一次；如果一直失敗，請直接傳訊息到官方 LINE @butwho"; return; }
+  $("#msg").textContent = text;
   $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#done").classList.remove("hide");
   window.scrollTo({ top: 0 });
 };
 async function copy(){ try { await navigator.clipboard.writeText($("#msg").textContent); return true; } catch { return false; } }
 $("#toLine").onclick = async e => { e.preventDefault(); await copy(); setTimeout(() => location.href = LINE, 400); };
 $("#copy").onclick = async () => { $("#copy").textContent = (await copy()) ? "已複製" : "複製失敗，請長按上方文字複製"; };
-$("#back").onclick = () => { $("#done").classList.add("hide"); $("#formArea").classList.remove("hide"); $("#bar").classList.remove("hide"); };
 </script>
 </body>
 </html>

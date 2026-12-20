@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f2a25">
+<title>新竹團購訂單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f1ece3;--sheet:#fbf9f5;--ink:#2f2a25;--soft:#6f665c;--line:#d8cfc2;--ok:#2f6b4f;--warn:#a23b2a;--hi:#b8651a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;font-size:15px;line-height:1.6;
+  padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#login .box{width:100%;max-width:340px;background:var(--sheet);border:1px solid var(--ink);padding:28px 24px;display:grid;gap:12px}
+#login h1{font-family:"Noto Serif TC",serif;font-size:26px}
+input{border:1px solid var(--line);background:#fff;padding:9px 10px;border-radius:6px;width:100%;font-size:16px}
+.btn{background:var(--ink);color:var(--sheet);border:0;padding:10px 16px;border-radius:6px;font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.err{color:var(--warn);font-size:13px}
+.head{background:var(--ink);color:var(--sheet);padding:calc(14px + env(safe-area-inset-top)) 0 0}
+.head .wrap{padding-bottom:0}
+.head .l1{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.12em;opacity:.8}
+.head .l1 button{background:none;border:0;color:inherit;font-size:12px}
+.head h1{font-family:"Noto Serif TC",serif;font-size:24px;margin:8px 0 10px}
+.tabs{display:flex}
+.tabs button{flex:1;background:none;border:0;color:var(--sheet);opacity:.55;padding:10px 0;border-bottom:3px solid transparent;letter-spacing:.1em}
+.tabs button.on{opacity:1;border-bottom-color:#e6c65a}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}
+.bar select{border:1px solid var(--ink);background:var(--sheet);padding:6px 10px;border-radius:6px}
+.stock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.stock div{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:12.5px;line-height:1.4}
+.stock b{display:block;font-size:20px}
+.stock .full b{color:var(--warn)}
+.order{background:#fff;border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.order.done{border-left-color:var(--ok);opacity:.75}
+.order.cancelled{border-left-color:var(--line);opacity:.5}
+.order .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.order .code{font-weight:700;letter-spacing:.08em}
+.order .st{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--paper)}
+.order .who{margin-top:2px}
+.order .who a{color:inherit}
+.order .its{font-size:14px;color:var(--soft)}
+.order .act{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
+.empty{color:var(--soft);padding:30px 0;text-align:center}
+.sum{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.form{display:grid;gap:14px;margin-top:16px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+.form .chk input{width:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:8px 16px;border-radius:99px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<style>
+.order.contacted{border-left-color:#3b6ea8}
+.kv{display:grid;grid-template-columns:5.5em 1fr;gap:2px 8px;font-size:14px;margin-top:6px}
+.kv span:nth-child(odd){color:var(--soft)}
+.act select{border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--sheet)}
+</style>
+</head>
+<body>
+<div id="login" class="hide">
+  <div class="box">
+    <h1>新竹團購訂單</h1>
+    <p style="font-size:13px;color:var(--soft)">用營運總管的帳號登入（名字或 Email）</p>
+    <input id="em" placeholder="名字或 Email" autocomplete="username">
+    <input id="pw" type="password" placeholder="密碼" autocomplete="current-password">
+    <button class="btn" id="doLogin">登入</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+<div id="app" class="hide">
+  <div class="head"><div class="wrap">
+    <div class="l1"><span id="who"></span><button id="logout">登出</button></div>
+    <h1>新竹團購訂單</h1>
+  </div></div>
+  <div class="wrap">
+    <div class="stock" style="grid-template-columns:repeat(4,1fr);margin-top:16px">
+      <div><b id="nNew">0</b>待確認</div><div><b id="nUp">0</b>即將出貨</div><div><b id="nDone">0</b>已完成</div><div><b id="amt" style="font-size:16px;line-height:30px">$0</b>未完成金額</div>
+    </div>
+    <div class="bar">
+      <select id="flt"><option value="open">未完成</option><option value="all">全部</option><option value="done">已完成</option><option value="cancelled">已取消</option></select>
+      <span style="flex:1"></span>
+      <button class="btn ghost sm" id="csv">匯出 CSV</button>
+    </div>
+    <div id="list"><div class="empty">讀取中…</div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { firebaseConfig, SDK, esc } from "../shop/firebase-config.js";
+const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
+const { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot } = await import(`${SDK}/firebase-firestore.js`);
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = s => document.querySelector(s);
+const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2200); };
+const why = e => e?.code === "permission-denied" ? `沒有權限：${auth.currentUser?.email||""} 不是巨城櫃位的夥伴` : `失敗（${e?.code||e?.message||"未知"}）`;
+const ST = { new: "待確認", confirmed: "已確認", paid: "已付款", done: "已完成", cancelled: "取消" };
+let unsub = [], rows = [];
+onAuthStateChanged(auth, u => {
+  unsub.forEach(f => f()); unsub = [];
+  $("#login").classList.toggle("hide", !!u); $("#app").classList.toggle("hide", !u);
+  if (u){ $("#who").textContent = u.email; start(); }
+});
+$("#doLogin").onclick = async () => {
+  $("#loginErr").textContent = "";
+  const id = $("#em").value.trim(), pw = $("#pw").value;
+  let tries = [id];
+  if (!id.includes("@")){
+    const hex = s => [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, "0")).join("");
+    let p = null;
+    try { const st = (await getDoc(doc(db, "public", "staff"))).data() || {}; const ps = st.people || []; p = ps.find(x => x.name === id) || (ps.filter(x => x.name.includes(id)).length === 1 ? ps.find(x => x.name.includes(id)) : null); } catch {}
+    const v = p?.v || 1;
+    const nm = p?.name || id; tries = [`s${hex(nm)}${v > 1 ? "-v" + v : ""}@bohu-ledger.app`]; if (p?.mail) tries.push(p.mail);
+  }
+  for (const em of tries){ try { await signInWithEmailAndPassword(auth, em, pw); return; } catch {} }
+  $("#loginErr").textContent = "名字或密碼不正確";
+};
+$("#pw").addEventListener("keydown", e => e.key === "Enter" && $("#doLogin").click());
+$("#logout").onclick = () => signOut(auth);
+function start(){
+  unsub.push(onSnapshot(collection(db, "group_orders"), s => { rows = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.date||"").localeCompare(b.date||"") || (a.slot||"").localeCompare(b.slot||"")); draw(); },
+    e => { $("#list").innerHTML = `<div class="empty">${esc(why(e))}</div>`; }));
+}
+const money = n => "$" + Math.round(n||0).toLocaleString("en-US");
+const WD = "日一二三四五六";
+const dLabel = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`; };
+const when = t => t?.seconds ? new Date(t.seconds * 1000).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+const isOpen = r => !["done","cancelled"].includes(r.status);
+function draw(){
+  const today = new Date(); today.setHours(0,0,0,0); const wk = new Date(today); wk.setDate(wk.getDate() + 7);
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  $("#nNew").textContent = rows.filter(r => r.status === "new").length;
+  $("#nUp").textContent = rows.filter(r => isOpen(r) && r.date >= ymd(today) && r.date <= ymd(wk)).length;
+  $("#nDone").textContent = rows.filter(r => r.status === "done").length;
+  $("#amt").textContent = money(rows.filter(isOpen).reduce((a, r) => a + (r.total||0), 0));
+  const f = $("#flt").value;
+  const list = rows.filter(r => f === "all" ? true : f === "open" ? isOpen(r) : r.status === f);
+  $("#list").innerHTML = list.length ? list.map(r => `<div class="order ${r.status === "done" ? "done" : r.status === "cancelled" ? "cancelled" : ""}">
+    <div class="r1"><span class="code">${dLabel(r.date)} ${esc(r.slot)}・${r.way === "delivery" ? "外送" : "巨城自取"}</span><span class="st">${ST[r.status]||esc(r.status)}</span></div>
+    <div class="kv">
+      <span>訂單</span><span>${esc(r.code)}　應付 <b>${money(r.total)}</b>${r.off ? `（原價 ${money(r.sub)}）` : ""}</span>
+      <span>聯絡人</span><span>${esc(r.name)}${r.org ? `（${esc(r.org)}）` : ""}　<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></span>
+      ${r.addr ? `<span>地址</span><span>${esc(r.addr)}</span>` : ""}
+      ${r.tax ? `<span>統編</span><span>${esc(r.tax)}</span>` : ""}
+      ${r.note ? `<span>備註</span><span>${esc(r.note)}</span>` : ""}
+      <span>下單時間</span><span>${when(r.createdAt)}</span>
+    </div>
+    <details style="margin-top:6px;font-size:14px"><summary style="cursor:pointer;color:var(--soft)">品項明細</summary><pre style="white-space:pre-wrap;font:inherit;margin-top:4px">${esc(r.text)}</pre></details>
+    <div class="act"><select data-id="${r.id}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${k===r.status?" selected":""}>${l}</option>`).join("")}</select></div>
+  </div>`).join("") : `<div class="empty">${rows.length ? "這個分類沒有訂單" : "還沒有團購訂單"}</div>`;
+}
+$("#flt").onchange = draw;
+$("#list").addEventListener("change", async e => {
+  const s = e.target.closest("select[data-id]"); if (!s) return;
+  try { await updateDoc(doc(db, "group_orders", s.dataset.id), { status: s.value }); toast("已更新"); } catch (er) { toast(why(er)); }
+});
+$("#csv").onclick = () => {
+  const head = ["訂單編號","日期","時段","方式","單位","聯絡人","手機","地址","統編","商品金額","折扣","應付","狀態","備註","品項明細","下單時間"];
+  const q = x => `"${String(x??"").replace(/"/g,'""')}"`;
+  const lines = [head.map(q).join(",")].concat(rows.map(r => [r.code,r.date,r.slot,r.way==="delivery"?"外送":"自取",r.org,r.name,r.phone,r.addr,r.tax,r.sub,r.off,r.total,ST[r.status]||r.status,r.note,r.text,when(r.createdAt)].map(q).join(",")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" })); a.download = "新竹團購訂單.csv"; a.click();
+};
+</script>
+</body>
+</html>
