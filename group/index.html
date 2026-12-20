@@ -204,9 +204,9 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
   <section class="done hide" id="done">
     <div class="cap">Received</div>
     <h2 style="font-weight:500;letter-spacing:.14em;margin-top:6px">訂單收到了</h2>
-    <p>我們會在一個工作天內用 LINE 或電話跟你確認訂單和付款方式。把下面這則訊息傳到伯虎官方 LINE，確認會更快；需要修改也請直接在 LINE 告訴我們。</p>
+    <p>馬上會帶你到伯虎官方 LINE，訂單訊息已經填好，按下傳送，我們就會在一個工作天內確認訂單和付款方式；需要修改也請直接在 LINE 告訴我們。沒有自動跳轉的話，請按下面的按鈕。</p>
     <pre id="msg"></pre>
-    <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">複製並開啟 LINE</a>
+    <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">開啟 LINE，按傳送</a>
     <button class="again" id="copy">只複製訊息</button>
   </section>
 </main>
@@ -220,6 +220,9 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 
 <script>
 const LINE = "https://lin.ee/tHLjPKs";
+/* 送出後直接打開伯虎官方 LINE 的對話框，訊息已經帶好，客人只要按傳送 */
+const lineMsg = t => "https://line.me/R/oaMessage/%40butwho/?" + encodeURIComponent(t);
+function goLine(){ const t = $("#msg").textContent; $("#toLine").href = lineMsg(t); setTimeout(() => { location.href = lineMsg(t); }, 1200); }
 const MENU = [
   { g: "法國超人　單份", items: [
     ["f1","原味起司",90,"常溫可放兩天"],["f2","半島港口茶",90,"常溫可放兩天"],["f3","榛果巧克力",90,"常溫可放兩天"],["f5","三太子",110,"當天未食用建議冷凍"] ], unit: "份" }
@@ -398,9 +401,10 @@ $("#submit").onclick = async () => {
   $("#msg").textContent = text;
   $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#done").classList.remove("hide");
   window.scrollTo({ top: 0 });
+  goLine();
 };
 async function copy(){ try { await navigator.clipboard.writeText($("#msg").textContent); return true; } catch { return false; } }
-$("#toLine").onclick = async e => { e.preventDefault(); await copy(); setTimeout(() => location.href = LINE, 400); };
+$("#toLine").onclick = async e => { e.preventDefault(); await copy(); location.href = lineMsg($("#msg").textContent); };
 $("#copy").onclick = async () => { $("#copy").textContent = (await copy()) ? "已複製" : "複製失敗，請長按上方文字複製"; };
 </script>
 </body>

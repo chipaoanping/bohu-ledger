@@ -211,9 +211,9 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <div class="cap">Received</div>
     <h2 style="font-weight:500;letter-spacing:.14em;margin-top:6px">謝謝，已經收到了</h2>
     <p id="doneNo"></p>
-    <p style="margin-top:6px">我們會在兩個工作天內用電話或 LINE 跟你約送達時間。也可以把下面這則訊息傳到伯虎官方 LINE，聯絡會更快。</p>
+    <p style="margin-top:6px">馬上會帶你到伯虎官方 LINE，訊息已經填好，按下傳送就完成了，我們會在兩個工作天內跟你約送達時間。沒有自動跳轉的話，請按下面的按鈕。</p>
     <pre id="msg"></pre>
-    <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">複製並開啟 LINE</a>
+    <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">開啟 LINE，按傳送</a>
     <button class="again" id="copy">只複製訊息</button>
   </section>
 </main>
@@ -228,6 +228,9 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 <script type="module">
 import { firebaseConfig, SDK } from "../shop/firebase-config.js";
 const LINE = "https://lin.ee/tHLjPKs";
+/* 送出後直接打開伯虎官方 LINE 的對話框，訊息已經帶好，客人只要按傳送 */
+const lineMsg = t => "https://line.me/R/oaMessage/%40butwho/?" + encodeURIComponent(t);
+function goLine(){ const t = $("#msg").textContent; $("#toLine").href = lineMsg(t); setTimeout(() => { location.href = lineMsg(t); }, 1200); }
 const $ = s => document.querySelector(s);
 const v = id => $(id).value.trim();
 let db = null, F = null;
@@ -316,9 +319,10 @@ $("#submit").onclick = async () => {
   $("#msg").textContent = message(n);
   $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#done").classList.remove("hide");
   window.scrollTo({ top: 0 });
+  goLine();
 };
 async function copy(){ try { await navigator.clipboard.writeText($("#msg").textContent); return true; } catch { return false; } }
-$("#toLine").onclick = async e => { e.preventDefault(); await copy(); setTimeout(() => location.href = LINE, 400); };
+$("#toLine").onclick = async e => { e.preventDefault(); await copy(); location.href = lineMsg($("#msg").textContent); };
 $("#copy").onclick = async () => { $("#copy").textContent = (await copy()) ? "已複製" : "複製失敗，請長按上方文字複製"; };
 </script>
 </body>
