@@ -122,6 +122,10 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 .done .again{display:block;margin:14px auto 0;border-bottom:1px solid var(--soft);color:var(--soft);font-size:14px}
 </style>
 <style>
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 var(--pad) 14px;align-items:end}
+.pics div{display:flex;justify-content:center;align-items:flex-end;aspect-ratio:1/1}
+.pics img{max-width:100%;max-height:100%;height:auto}
+.pics img.ph{width:100%;height:100%;object-fit:cover}
 .box-in{margin:0 var(--pad);border:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr}
 .box-in div{padding:14px 12px;text-align:center;line-height:1.6}
 .box-in div+div{border-left:1px solid var(--line)}
@@ -157,7 +161,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
   </div>
 
   <div class="shead"><h2>試吃盒內容<span class="cap">In the box</span></h2></div>
-  <img src="box.png" alt="伯虎可麗露四入盒" style="display:block;width:min(260px,62%);height:auto;margin:0 auto 14px">
+  <div class="pics"><div><img src="box.png" alt="伯虎可麗露四入盒"></div><div><img src="baguette.jpg" alt="法國超人" class="ph"></div></div>
   <div class="box-in">
     <div><b>可麗露四入</b><span>經典原味＋三款自選</span></div>
     <div><b>法國超人一份</b><span>招牌起司奶油</span></div>
