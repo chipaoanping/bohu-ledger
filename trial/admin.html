@@ -135,13 +135,13 @@ function start(){
 }
 const when = t => t?.seconds ? new Date(t.seconds * 1000).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
 const GROUP = "https://chipaoanping.github.io/bohu-ledger/group/?v=2";
-const smsText = r => `${r.name}您好，我是伯虎在二樓新竹據點的負責窗口 May，謝謝您索取企業試吃盒，資料都收到了。想約送達時間：12/21–12/23 下午 14:30–16:00，請問哪天方便呢？可麗露建議當天享用，隔天請冷凍，回溫約 20 分鐘即可。團購連結參考 ${GROUP}　伯虎在新竹巨城 4F（Cold Stone 對面）LINE @butwho`;
+const smsText = r => `${r.name}您好，我是伯虎在二樓新竹據點的負責窗口 May，謝謝您索取企業試吃盒，資料都收到了。想約送達時間：12/21–12/23 下午 14:30–16:00，請問哪天方便呢？可麗露貨到建議冷凍保存，可放 5～7 天，退冰 20 分鐘即可享用。團購連結參考 ${GROUP}　伯虎在新竹巨城 4F（Cold Stone 對面）LINE @butwho`;
 const mailSubj = "伯虎在二樓｜企業試吃盒送達時間確認";
 const mailText = r => `${r.name}您好，我是伯虎在二樓新竹據點的負責窗口 May，謝謝您索取企業試吃盒，您填寫的資料我們都收到了。
 
 想跟您約送達時間，目前可安排 12/21（一）至 12/23（三）下午 14:30–16:00，請問哪一天比較方便呢？
 
-可麗露建議收到當天享用，如果要留到隔天請冷凍保存，回溫約 20 分鐘即可享用。
+可麗露貨到建議冷凍保存，冷凍可保存 5～7 天，退冰 20 分鐘即可享用。
 
 如果吃了喜歡，辦公室下午茶也歡迎找我們團購。滿 $5,000 送六入可麗露，滿 $10,000 全單九折，平日在巨城 5 公里內免費外送，竹科園區可另外詢問。團購連結提供給您參考：
 ${GROUP}
