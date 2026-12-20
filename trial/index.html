@@ -129,6 +129,11 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 .box-in span{font-size:13px;color:var(--soft)}
 .closed{margin:24px var(--pad);border:1px solid var(--ink);padding:18px;text-align:center}
 .bar button{min-width:150px}
+.flv{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.flv label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fbf9f5;padding:9px 10px;font-size:15px;color:var(--ink);letter-spacing:.06em;cursor:pointer}
+.flv label.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.flv label.fix{opacity:.7;cursor:default}
+.flv input{position:absolute;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -154,7 +159,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
   <div class="shead"><h2>試吃盒內容<span class="cap">In the box</span></h2></div>
   <img src="box.png" alt="伯虎可麗露四入盒" style="display:block;width:min(260px,62%);height:auto;margin:0 auto 14px">
   <div class="box-in">
-    <div><b>可麗露四入</b><span>四種口味各一顆</span></div>
+    <div><b>可麗露四入</b><span>經典原味＋三款自選</span></div>
     <div><b>法國超人一份</b><span>招牌起司奶油</span></div>
   </div>
   <div class="rules" style="margin-top:14px;border-top:1px solid var(--rule)">
@@ -168,6 +173,11 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
   <div id="formArea">
     <div class="shead"><h2>填寫資料<span class="cap">Apply</span></h2><div class="it">約好時間送到公司</div></div>
     <div class="form">
+      <div style="display:grid;gap:6px;font-size:13px;color:var(--soft);letter-spacing:.08em">可麗露口味<span id="flvHint" style="letter-spacing:.04em">一顆經典原味，另外三款口味任選，不重複</span>
+        <div class="flv" id="flv">
+          <label class="on fix">✓ 經典原味</label>
+        </div>
+      </div>
       <label>公司名稱<input id="co" autocomplete="organization" maxlength="40"></label>
       <div class="two">
         <label>部門／職稱<input id="role" maxlength="30" placeholder="例如：福委會、行政、人資"></label>
@@ -218,9 +228,23 @@ const LINE = "https://lin.ee/tHLjPKs";
 const $ = s => document.querySelector(s);
 if (CLOSED){ $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#closedBox").classList.remove("hide"); }
 const v = id => $(id).value.trim();
+const FLV = ["桂花烏龍","伯爵紅茶","福岡抹茶","恆春港口茶","巧克力鮮奶油","提拉米蘇"];
+const pick = new Set();
+function drawFlv(){
+  $("#flv").innerHTML = `<label class="on fix">✓ 經典原味</label>` + FLV.map(f => `<label class="${pick.has(f)?"on":""}" data-f="${f}">${pick.has(f)?"✓ ":""}${f}</label>`).join("");
+  $("#flvHint").textContent = pick.size === 3 ? "已選好三款" : `一顆經典原味，另外三款口味任選，不重複（還可以選 ${3 - pick.size} 款）`;
+}
+$("#flv").addEventListener("click", e => {
+  const l = e.target.closest("label[data-f]"); if (!l) return;
+  const f = l.dataset.f;
+  if (pick.has(f)) pick.delete(f); else if (pick.size < 3) pick.add(f);
+  drawFlv();
+});
+drawFlv();
 function message(){
   return [
     "【伯虎 企業試吃盒索取】",
+    `可麗露：經典原味、${[...pick].join("、")}`,
     `公司：${v("#co")}`,
     `部門／職稱：${v("#role")}`,
     `聯絡人：${v("#name")}　${v("#phone")}`,
@@ -236,7 +260,8 @@ $("#submit").onclick = () => {
   const err = $("#err"); err.textContent = "";
   const phone = v("#phone").replace(/[^\d]/g, "");
   let m = "";
-  if (!v("#co")) m = "請填公司名稱";
+  if (pick.size !== 3) m = `可麗露口味請再選 ${3 - pick.size} 款（經典原味之外任選三款）`;
+  else if (!v("#co")) m = "請填公司名稱";
   else if (!v("#role")) m = "請填部門或職稱";
   else if (!v("#name")) m = "請填聯絡人";
   else if (!/^0\d{8,9}$/.test(phone)) m = "請填正確的手機號碼，例如 0912345678";
