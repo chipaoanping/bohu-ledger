@@ -121,7 +121,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 .done{padding:40px var(--pad) 50px;text-align:center}
 .done pre{white-space:pre-wrap;text-align:left;font-family:var(--zh);font-size:14.5px;line-height:1.8;border:1px solid var(--line);background:#fbf9f5;padding:14px 16px;margin:22px 0 0}
 .done p{color:var(--soft);font-size:14px;margin-top:18px}
-.done .go{display:inline-block;margin-top:20px;background:var(--ink);color:var(--sheet);padding:12px 24px;letter-spacing:.14em;font-weight:500}
+.done .go{display:block;text-align:center;margin:18px 0 16px;font-size:16px;background:var(--ink);color:var(--sheet);padding:12px 24px;letter-spacing:.14em;font-weight:500}
 .done .again{display:block;margin:14px auto 0;border-bottom:1px solid var(--soft);color:var(--soft);font-size:14px}
 </style>
 </head>
@@ -205,8 +205,8 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <div class="cap">Received</div>
     <h2 style="font-weight:500;letter-spacing:.14em;margin-top:6px">訂單收到了</h2>
     <p>馬上會帶你到伯虎官方 LINE，訂單訊息已經填好，按下傳送，我們就會在一個工作天內確認訂單和付款方式；需要修改也請直接在 LINE 告訴我們。沒有自動跳轉的話，請按下面的按鈕。</p>
+    <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">最後一步：開啟 LINE 按傳送</a>
     <pre id="msg"></pre>
-    <a class="go" id="toLine" href="https://lin.ee/tHLjPKs">開啟 LINE，按傳送</a>
     <button class="again" id="copy">只複製訊息</button>
   </section>
 </main>
@@ -404,7 +404,7 @@ $("#submit").onclick = async () => {
   goLine();
 };
 async function copy(){ try { await navigator.clipboard.writeText($("#msg").textContent); return true; } catch { return false; } }
-$("#toLine").onclick = async e => { e.preventDefault(); await copy(); location.href = lineMsg($("#msg").textContent); };
+$("#toLine").onclick = () => { $("#toLine").href = lineMsg($("#msg").textContent); copy(); };
 $("#copy").onclick = async () => { $("#copy").textContent = (await copy()) ? "已複製" : "複製失敗，請長按上方文字複製"; };
 </script>
 </body>
