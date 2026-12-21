@@ -157,7 +157,7 @@ LINE 官方帳號 @butwho
 伯虎在二樓 新竹據點 May 敬上`;
 const tel = p => String(p||"").replace(/[^\d+]/g, "");
 function draw(){
-  $("#cnt").textContent = meta.count; $("#left").textContent = Math.max(0, (meta.cap ?? 25) - meta.count);
+  $("#cnt").textContent = meta.count; $("#left").textContent = Math.max(0, Math.min(meta.cap ?? 25, 12) - meta.count);
   $("#nNew").textContent = rows.filter(r => r.status === "new").length;
   $("#nDone").textContent = rows.filter(r => r.status === "done").length;
   $("#openChk").checked = meta.open !== false;

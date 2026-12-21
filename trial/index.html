@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f1ece3">
 <title>企業下午茶試吃盒｜伯虎在二樓 BUT WHO</title>
-<meta name="description" content="伯虎在二樓 新竹巨城｜企業福委、行政限定，免費下午茶試吃盒限量 25 份，送到辦公室。">
-<meta property="og:title" content="企業下午茶試吃盒・限量 25 份｜伯虎在二樓">
+<meta name="description" content="伯虎在二樓 新竹巨城｜企業福委、行政限定，免費下午茶試吃盒最後 3 份，送到辦公室。">
+<meta property="og:title" content="企業下午茶試吃盒・最後 3 份｜伯虎在二樓">
 <meta property="og:description" content="新竹企業福委、行政限定。填資料索取，我們把試吃盒送到辦公室。">
 <meta property="og:image" content="https://chipaoanping.github.io/bohu-ledger/trial/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -155,13 +155,13 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
   <section class="hero">
     <div class="cap">For Office Teams</div>
     <h1>企業下午茶試吃盒</h1>
-    <div class="it">limited to 25 boxes</div>
+    <div class="it">the last few boxes</div>
     <p>給公司裡負責下午茶、尾牙與福利的你。我們從恆春來到新竹巨城四樓，想先請你和同事嚐一口，覺得喜歡，下次辦公室的下午茶就交給我們。</p>
   </section>
 
   <div class="tiers">
     <div class="tier"><div class="cap">Free</div><b>免費</b><span>每間公司一份</span></div>
-    <div class="tier"><div class="cap">Limited</div><b>限量 25 份</b><span>送完為止</span></div>
+    <div class="tier"><div class="cap">Last Call</div><b id="leftBig">最後 3 份</b><span>送完為止</span></div>
   </div>
 
   <div class="shead"><h2>試吃盒內容<span class="cap">In the box</span></h2></div>
@@ -176,7 +176,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <div><b>企業限定</b>福委・行政・HR</div>
   </div>
 
-  <div id="closedBox" class="closed hide"><b style="font-weight:500;letter-spacing:.1em">25 份已經送完了，謝謝大家</b><p style="font-size:14px;color:var(--soft);margin-top:6px">想訂辦公室下午茶，歡迎傳訊息到伯虎官方 LINE @butwho，打「下午茶團購」。</p></div>
+  <div id="closedBox" class="closed hide"><b style="font-weight:500;letter-spacing:.1em">試吃盒已經全部送完了，謝謝大家</b><p style="font-size:14px;color:var(--soft);margin-top:6px">想訂辦公室下午茶，歡迎傳訊息到伯虎官方 LINE @butwho，打「下午茶團購」。</p></div>
 
   <div id="formArea">
     <div class="shead"><h2>填寫資料<span class="cap">Apply</span></h2><div class="it">約好時間送到公司</div></div>
@@ -205,7 +205,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     </div>
     <ul class="note">
       <li>限新竹巨城 5 公里內的公司、行號（竹科園區可另外詢問），每間公司限索取一份。</li>
-      <li>送出後我們就會收到你的資料，依收到順序在兩個工作天內聯絡你；25 份送完，這頁會自動關閉。</li>
+      <li>送出後我們就會收到你的資料，依收到順序在兩個工作天內聯絡你；名額送完，這頁會自動關閉。</li>
       <li>可麗露貨到建議冷凍保存，冷凍可保存 5～7 天，退冰 20 分鐘即可享用；法國超人常溫可放兩天。</li>
     </ul>
     <p class="err" id="err"></p>
@@ -230,7 +230,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
 
 <div class="bar" id="bar">
   <div class="in">
-    <div class="sum"><span>企業限定・限量 25 份</span><b>免費試吃</b></div>
+    <div class="sum"><span id="leftSmall">企業限定・最後 3 份</span><b>免費試吃</b></div>
     <button id="submit">索取試吃盒</button>
   </div>
 </div>
@@ -252,12 +252,15 @@ try {
   db = F.getFirestore(initializeApp(firebaseConfig));
 } catch {}
 function closeForm(){ if (!$("#done").classList.contains("hide")) return; $("#formArea").classList.add("hide"); $("#bar").classList.add("hide"); $("#closedBox").classList.remove("hide"); }
+/* 12/21 起改成「最後三個名額」：頁面上限 12 份（當時已索取 9 份）。要調整就改這個數字 */
+const PAGE_CAP = 12;
+function showLeft(n){ const t = `最後 ${n} 份`; $("#leftBig").textContent = t; $("#leftSmall").textContent = `企業限定・${t}`; }
 async function checkLeft(){
   if (!db) return;
   try {
     const m = (await F.getDoc(F.doc(db, "trial_meta", "main"))).data() || {};
-    const cap = m.cap ?? 25, cnt = m.count ?? 0;
-    if (m.open === false || cnt >= cap) closeForm();
+    const cap = Math.min(m.cap ?? 25, PAGE_CAP), cnt = m.count ?? 0;
+    if (m.open === false || cnt >= cap) closeForm(); else showLeft(cap - cnt);
   } catch {}
 }
 checkLeft();
@@ -296,7 +299,7 @@ async function save(){
   return F.runTransaction(db, async tx => {
     const mref = F.doc(db, "trial_meta", "main");
     const m = (await tx.get(mref)).data() || {};
-    const cap = m.cap ?? 25, cnt = m.count ?? 0;
+    const cap = Math.min(m.cap ?? 25, PAGE_CAP), cnt = m.count ?? 0;
     if (m.open === false || cnt >= cap) throw new Error("full");
     const n = cnt + 1;
     tx.set(F.doc(db, "trial_req", "n" + n), { ...rec, n, createdAt: F.serverTimestamp() });
