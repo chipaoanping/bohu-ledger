@@ -12,9 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/shop_catalog.py
+      - run: "[ -f shop/data/catalog.json ] && python3 tools/shop_seo.py || true"
       - run: |
           git config user.name "shop-catalog-bot"
           git config user.email "actions@users.noreply.github.com"
           [ -d shop/data ] || exit 0
-          git add shop/data
-          git diff --cached --quiet || (git commit -m "宅配：同步商品資料" && git push)
+          git add shop/data shop/p shop/index.html shop/sitemap.xml
+          git diff --cached --quiet || (git commit -m "宅配：同步商品資料與商品頁" && git push)

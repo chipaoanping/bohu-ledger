@@ -246,3 +246,16 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink)}
 /* 限時優惠標示 */
 .prod .promo{display:inline-block;font-size:12.5px;letter-spacing:.1em;color:var(--ink);border:1px solid var(--rule);padding:3px 10px;margin-bottom:8px;line-height:1.7}
 .prod .promo span{display:block;font-size:11.5px;color:var(--soft);letter-spacing:.06em}
+
+/* 品項一覽（給搜尋引擎與想快速瀏覽的客人） */
+.ix{border-top:1px solid var(--rule);padding:34px var(--pad) 30px}
+.ix h2{font-weight:400;font-size:15px;letter-spacing:.32em;text-align:center}
+.ix h2 .cap{font-size:11px;letter-spacing:.26em;margin-left:10px;color:var(--soft)}
+.ix > .it{text-align:center;font-size:14px;margin-top:2px}
+.ix-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px 32px;margin-top:24px}
+.ix-g h3{font-weight:400;font-size:13px;letter-spacing:.18em;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.ix-g ul{list-style:none}
+.ix-g li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;letter-spacing:.04em}
+.ix-g li a{color:var(--ink);min-width:0}
+.ix-g li a:hover{border-bottom:1px solid var(--ink)}
+.ix-g li span{font-family:var(--it);font-size:16px;color:var(--soft);flex-shrink:0}
