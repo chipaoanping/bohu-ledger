@@ -219,6 +219,55 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = s => document.querySelector(s);
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); };
 
+/* ---------- 伯虎會員：共用（會員頁、櫃位收銀機都用這一段） ----------
+   每消費 50 元得 1 點、1 點折 1 元；點數依年份記（pts["2027"]），每年 12/31 歸零。
+   members/{手機}：會員資料與各年點數；memberlog/{紀錄}：每一筆加點、折抵；memberpub/{手機+生日雜湊}：客人查詢用（只有遮蔽後的名字和點數） */
+const MEM_RATE = 50;
+const memYear = () => String(new Date(Date.now() + 8 * 3600e3).getUTCFullYear());
+const memPhone = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('886')) d = '0' + d.slice(3); return /^09\d{8}$/.test(d) ? d : ''; };
+const memBday = s => { const d = String(s || '').replace(/\D/g, ''); if (d.length !== 4) return ''; const m = +d.slice(0, 2), dd = +d.slice(2); return m >= 1 && m <= 12 && dd >= 1 && dd <= 31 ? d : ''; };
+const memEarn = amt => Math.max(0, Math.floor((+amt || 0) / MEM_RATE));
+const memMask = n => { n = String(n || '').trim(); if (n.length <= 1) return n || '會員'; if (n.length === 2) return n[0] + '＊'; return n[0] + '＊'.repeat(n.length - 2) + n[n.length - 1]; };
+async function memKey(phone, bday){ const b = new TextEncoder().encode('bohu|' + phone + '|' + bday); const h = await crypto.subtle.digest('SHA-256', b); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+/* 一筆會員異動（加點／折抵／新增）：交易寫入，同一個 ref 只會記一次（收銀機重傳也不會重複加點） */
+async function memApply(db, o){ const D = path => doc(db, path);
+  const phone = memPhone(o.phone); if (!phone) throw { code: 'bad-phone' };
+  const y = memYear(), now = new Date().toISOString(), mref = D('members/' + phone);
+  const lref = o.ref ? D('memberlog/' + o.ref) : doc(collection(db, 'memberlog'));
+  let out = null;
+  await F.runTransaction(db, async tx => {
+    const m = await tx.get(mref), l = await tx.get(lref);
+    if (l.exists){ out = { dup: true, member: m.exists ? m.data() : null }; return; }
+    let d = m.exists ? m.data() : null;
+    if (!d){ if (!o.create) throw { code: 'not-member' }; d = { phone, name: '', bday: '', joined: now, joinBr: o.br || '', joinBy: o.by || '', pts: {}, earned: {}, used: {}, recent: [] }; }
+    const oldKey = d.bday ? await memKey(phone, d.bday) : '';
+    if (o.name != null && String(o.name).trim()) d.name = String(o.name).trim().slice(0, 20);
+    if (o.bday != null && memBday(o.bday)) d.bday = memBday(o.bday);
+    const earn = o.earn != null ? Math.max(0, Math.round(+o.earn || 0)) : memEarn(o.amt), use = Math.max(0, Math.round(+o.use || 0));
+    const bal = +((d.pts || {})[y] || 0);
+    if (use > bal) throw { code: 'not-enough', bal };
+    const nb = bal + earn - use;
+    d.pts = { ...(d.pts || {}), [y]: nb }; d.earned = { ...(d.earned || {}), [y]: +((d.earned || {})[y] || 0) + earn }; d.used = { ...(d.used || {}), [y]: +((d.used || {})[y] || 0) + use };
+    if (earn || use) d.recent = (d.recent || []).concat([{ d: now.slice(0, 10), earn, use, br: o.br || '' }]).slice(-10);
+    d.updatedAt = now; d.last = (earn || use) ? now : (d.last || now);
+    tx.set(mref, d);
+    if (earn || use || !m.exists) tx.set(lref, { phone, y, earn, use, amt: +o.amt || 0, br: o.br || '', src: o.src || 'manual', by: o.by || '', ref: o.ref || '', note: o.note || '', at: now, bal: nb });
+    const newKey = d.bday ? await memKey(phone, d.bday) : '';
+    if (oldKey && oldKey !== newKey) tx.delete(D('memberpub/' + oldKey));
+    if (newKey) tx.set(D('memberpub/' + newKey), { n: memMask(d.name), y, pts: nb, earned: d.earned[y] || 0, used: d.used[y] || 0, recent: d.recent || [], since: (d.joined || now).slice(0, 10), upd: now });
+    out = { member: d, earn, use, bal: nb };
+  });
+  return out;
+}
+const memErr = e => ({ 'bad-phone': '手機號碼要是 09 開頭的 10 碼', 'not-member': '這支手機還不是會員', 'not-enough': '點數不夠', 'permission-denied': '沒有權限（資料庫規則還沒發布，或帳號沒有權限）' }[e && e.code] || ('沒有存到（' + ((e && (e.code || e.message)) || '連線問題') + '）'));
+
+/* 宅配訂單改成已付款（或之後的狀態）時，依訂購人手機加會員點數（商品金額，不含運費）；同一張單只加一次 */
+async function memAward(o){
+  if (!o || o.memPts != null || !memPhone(o.phone)) return;
+  try { const r = await memApply(db, { phone: o.phone, amt: o.subtotal || 0, create: true, name: o.name || '', br: 'web', src: 'shop', by: '宅配官網', ref: 'shop-' + o.id, note: o.orderNo || '' });
+    await updateDoc(doc(db, 'shop_orders', o.id), { memPts: r.earn }); toast(`已付款・${o.name || ''} 會員＋${r.earn} 點（現有 ${r.bal} 點）`); }
+  catch (e) { toast('會員加點沒成功：' + memErr(e)); }
+}
 /* ---------- 登入 ---------- */
 let unsubs = [];
 onAuthStateChanged(auth, user => {
@@ -337,8 +386,10 @@ $("#orderList").onclick = async e => {
   const id = t.dataset.save || t.dataset.copy || t.dataset.del;
   const o = orders.find(x => x.id===id);
   if (t.dataset.save) {
-    await updateDoc(doc(db,"shop_orders",id), { status:$("#st-"+id).value, tracking:$("#tr-"+id).value.trim(), note:$("#nt-"+id).value.trim(), updatedAt:serverTimestamp() });
+    const st = $("#st-"+id).value;
+    await updateDoc(doc(db,"shop_orders",id), { status:st, tracking:$("#tr-"+id).value.trim(), note:$("#nt-"+id).value.trim(), updatedAt:serverTimestamp() });
     toast("已更新");
+    if (["paid","shipped","done"].includes(st)) memAward(o);
   } else if (t.dataset.copy) {
     const txt = `${o.name}\n${o.phone}\n${o.addr}\n到貨 ${o.date}\n` + o.items.map(i=>`${i.name} × ${i.qty}`).join("\n");
     try { await navigator.clipboard.writeText(txt); toast("已複製"); } catch { toast("複製失敗"); }
