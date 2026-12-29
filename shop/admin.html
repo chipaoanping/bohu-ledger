@@ -226,7 +226,9 @@ const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("o
 const MEM_RATE = 50;
 const memYear = () => String(new Date(Date.now() + 8 * 3600e3).getUTCFullYear());
 const memPhone = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('886')) d = '0' + d.slice(3); return /^09\d{8}$/.test(d) ? d : ''; };
-const memBday = s => { const d = String(s || '').replace(/\D/g, ''); if (d.length !== 4) return ''; const m = +d.slice(0, 2), dd = +d.slice(2); return m >= 1 && m <= 12 && dd >= 1 && dd <= 31 ? d : ''; };
+const memByear = s => { const d = String(s || '').replace(/\D/g, ''); if (d.length !== 8) return ''; const y = +d.slice(0, 4); return y >= 1900 && y <= new Date().getFullYear() ? String(y) : ''; };
+const MEM_CITIES = ["屏東縣", "高雄市", "台南市", "嘉義市", "嘉義縣", "雲林縣", "彰化縣", "南投縣", "台中市", "苗栗縣", "新竹市", "新竹縣", "桃園市", "台北市", "新北市", "基隆市", "宜蘭縣", "花蓮縣", "台東縣", "澎湖縣", "金門縣", "連江縣", "海外"];
+const memBday = s => { let d = String(s || '').replace(/\D/g, ''); if (d.length === 8) d = d.slice(4); if (d.length !== 4) return ''; const m = +d.slice(0, 2), dd = +d.slice(2); return m >= 1 && m <= 12 && dd >= 1 && dd <= 31 ? d : ''; };
 const memToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 /* 去年 12 月累積、今年 3/31 前還能用的點數（去年剩下的點數，最多到 12 月累積的量） */
 const memCarry = (d, y, today) => { y = y || memYear(); today = today || memToday(); if (!d || today > y + '-03-31') return 0; const p = String(+y - 1); return Math.max(0, Math.min(+((d.pts || {})[p] || 0), +((d.dec || {})[p] || 0))); };
@@ -248,6 +250,9 @@ async function memApply(db, o){ const D = path => doc(db, path);
     const oldKey = d.bday ? await memKey(phone, d.bday) : '';
     if (o.name != null && String(o.name).trim()) d.name = String(o.name).trim().slice(0, 20);
     if (o.bday != null && memBday(o.bday)) d.bday = memBday(o.bday);
+    if (o.bday != null && memByear(o.bday)) d.byear = memByear(o.bday);
+    if (o.city) d.city = String(o.city).slice(0, 10);
+    if (o.sex === '男' || o.sex === '女') d.sex = o.sex;
     const earn = o.earn != null ? Math.max(0, Math.round(+o.earn || 0)) : memEarn(o.amt), use = Math.max(0, Math.round(+o.use || 0));
     const carry = memCarry(d, y), bal = +((d.pts || {})[y] || 0) + carry, py = String(+y - 1);
     if (use > bal) throw { code: 'not-enough', bal };
