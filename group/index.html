@@ -145,7 +145,8 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     <div class="tier"><div class="cap">Over $5,000</div><b>滿 5,000</b><span>送六入可麗露一盒<br>巨城自取再享 95 折</span></div>
     <div class="tier"><div class="cap">Over $10,000</div><b>滿 10,000</b><span>全單九折，六入可麗露照送<br>巨城自取再享 95 折</span></div>
   </div>
-  <p class="sum-note">法國超人與可麗露可合併計算，以折扣前的商品金額為準</p>
+  <p class="sum-note"><b style="color:var(--ink);font-weight:500">優惠期間至 1/13（三）</b>　法國超人與可麗露可合併計算，以折扣前的商品金額為準</p>
+  <div id="endBox" class="hide" style="margin:18px 16px;padding:16px;border:1px solid var(--rule);text-align:center;line-height:1.8"><b style="font-weight:500;letter-spacing:.1em">這一檔團購優惠已於 1/13 結束</b><br><span style="font-size:14px;color:var(--soft)">想訂辦公室下午茶，請私訊官方 LINE @butwho，我們會告訴你最新的方案。</span></div>
   <div class="rules">
     <div><b>自取 95 折</b>滿 $5,000，巨城 4F 取貨</div>
     <div><b>平日免費外送</b>滿 $5,000，巨城 5 公里內</div>
@@ -192,6 +193,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
     </div>
 
     <ul class="note">
+      <li>優惠期間：即日起至 1/13（三）23:59 前送出的訂單。</li>
       <li>滿額計算：法國超人與可麗露可合併計算，以折扣前的商品金額為準。</li>
       <li>滿 $5,000：送六入可麗露一盒，口味任選；選巨城自取，全單再享 95 折。</li>
       <li>滿 $10,000：全單九折，六入可麗露一樣照送；選巨城自取，九折後再享 95 折。</li>
@@ -232,6 +234,9 @@ const MENU = [
     ["f1","原味起司",90,"常溫可放兩天"],["f2","半島港口茶",90,"常溫可放兩天"],["f3","榛果巧克力",90,"常溫可放兩天"],["f5","三太子",110,"當天未食用建議冷凍"] ], unit: "份" }
 ];
 const T1 = 5000, T2 = 10000, LEAD = 3;
+/* 這一檔優惠截止：1/13 23:59（台灣時間）。之後頁面自動顯示結束、不能再送出 */
+const PROMO_END = new Date("2027-01-13T23:59:59+08:00");
+if (Date.now() > PROMO_END){ document.getElementById("formArea").classList.add("hide"); document.getElementById("bar").classList.add("hide"); document.getElementById("endBox").classList.remove("hide"); }
 const ALL = MENU.flatMap(g => g.items.map(([id,name,price]) => ({ id, name, price, unit: g.unit, g: g.g })));
 const qty = Object.fromEntries(ALL.map(i => [i.id, 0]));
 let way = "pickup";
