@@ -219,7 +219,7 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = s => document.querySelector(s);
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),2200); };
 
-/* ---------- 伯虎會員：共用（會員頁、櫃位收銀機都用這一段） ----------
+/* ---------- 虎冰友會員：共用（會員頁、櫃位收銀機都用這一段） ----------
    每消費 50 元得 1 點、1 點折 1 元；點數依年份記（pts["2027"]），每年 12/31 歸零。
    例外：12 月累積的點數可以用到隔年 3/31（dec["2026"] 記 12 月得到的點數；隔年 1–3 月先扣這部分）。
    members/{手機}：會員資料與各年點數；memberlog/{紀錄}：每一筆加點、折抵；memberpub/{手機+生日雜湊}：客人查詢用（只有遮蔽後的名字和點數） */
